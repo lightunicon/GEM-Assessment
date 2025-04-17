@@ -92,9 +92,8 @@ export default function AssessmentPage() {
               <div key={value} className="flex flex-col items-center">
                 <button
                   onClick={() => handleAnswer(value)}
-                  className={`w-8 h-8 md:w-12 md:h-12 rounded-full border-2 ${
-                    answers[currentQuestion] === value ? "border-blue-primary bg-blue-primary" : "border-gray-300"
-                  } flex items-center justify-center`}
+                  className={`w-8 h-8 md:w-12 md:h-12 rounded-full border-2 ${answers[currentQuestion] === value ? "border-blue-primary bg-blue-primary" : "border-gray-300"
+                    } flex items-center justify-center`}
                   aria-label={`Rate ${value} out of 5`}
                 >
                   {answers[currentQuestion] === value && (

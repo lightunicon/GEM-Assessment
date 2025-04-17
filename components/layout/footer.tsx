@@ -5,6 +5,10 @@ import { Input } from "@/components/ui/input"
 import { FacebookIcon, InstagramIcon, LinkedinIcon, ArrowRightIcon } from "lucide-react"
 
 export default function Footer() {
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+  }
+
   return (
     <footer className="bg-blue-dark text-white py-12">
       <div className="container mx-auto px-4">
@@ -16,6 +20,7 @@ export default function Footer() {
               width={140}
               height={50}
               className="h-10 w-auto mb-4 brightness-200"
+              priority
             />
             <p className="text-gray-300 text-sm">
               Discover your inner treasures and achieve balance through the GEM approach.
@@ -71,16 +76,18 @@ export default function Footer() {
           <div className="mt-0 sm:mt-0">
             <h3 className="font-bold mb-4">Newsletter</h3>
             <p className="text-gray-300 text-sm mb-4">Get insights on virtues & balance</p>
-            <div className="flex">
+            <form className="flex" onSubmit={handleSubmit}>
               <Input
                 type="email"
                 placeholder="Your email"
                 className="bg-blue-dark/50 border-gray-600 text-white rounded-l-md rounded-r-none focus:ring-blue-primary"
+                required
+                suppressHydrationWarning
               />
-              <Button className="bg-blue-primary hover:bg-blue-primary/90 rounded-l-none">
+              <Button type="submit" className="bg-blue-primary hover:bg-blue-primary/90 rounded-l-none">
                 <ArrowRightIcon className="w-4 h-4" />
               </Button>
-            </div>
+            </form>
           </div>
         </div>
 

@@ -10,11 +10,12 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Separator } from "@/components/ui/separator"
 import Link from "next/link"
 import SiteLayout from "@/components/layout/site-layout"
-import { supabase } from "@/lib/supabase"
+import { createClientComponentClient } from '@supabase/auth-helpers-nextjs'
 import { toast } from "sonner"
 
 export default function SignUpPage() {
   const router = useRouter()
+  const supabase = createClientComponentClient()
   const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",
@@ -135,6 +136,7 @@ export default function SignUpPage() {
 
       if (signUpData.user) {
         toast.success("Account created successfully! Please check your email to verify your account.")
+        router.refresh()
         router.push("/login")
       }
     } catch (error: any) {

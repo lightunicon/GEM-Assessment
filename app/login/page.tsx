@@ -10,11 +10,12 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Separator } from "@/components/ui/separator"
 import Link from "next/link"
 import SiteLayout from "@/components/layout/site-layout"
-import { supabase } from "@/lib/supabase"
+import { createClientComponentClient } from '@supabase/auth-helpers-nextjs'
 import { toast } from "sonner"
 
 export default function LoginPage() {
   const router = useRouter()
+  const supabase = createClientComponentClient()
   const [formData, setFormData] = useState({
     email: "",
     password: "",
@@ -76,18 +77,23 @@ export default function LoginPage() {
       const { data, error } = await supabase.auth.signInWithPassword({
         email: formData.email,
         password: formData.password,
-      })
+      });
 
       if (error) throw error
 
-      if (data.user) {
+      if (data.session) {
+        console.log('Login successful, session:', data.session);
         toast.success("Logged in successfully!")
-        router.push("/")
+        // Wait a moment to ensure session is established
+        await new Promise(resolve => setTimeout(resolve, 100));
+        router.push("/assessment")
+        router.refresh()
       }
     } catch (error: any) {
+      console.error('Login error:', error);
       toast.error(error.message || "Invalid email or password")
     } finally {
-      setIsLoading(false)
+      setIsLoading(false);
     }
   }
 

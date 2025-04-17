@@ -15,19 +15,30 @@ export async function middleware(req: NextRequest) {
         }
     )
 
+    // Refresh session if expired - required for Server Components
+    const { data: { session: refreshedSession } } = await supabase.auth.getSession()
+    console.log('Refreshed session in middleware:', refreshedSession);
+
     const {
         data: { session },
     } = await supabase.auth.getSession()
+    console.log('Current session in middleware:', session);
+    console.log('Request path:', req.nextUrl.pathname);
 
-    // If user is not signed in and the current path is not /login or /signup,
-    // redirect the user to /login
-    if (!session && !['/login', '/signup', '/forgot-password'].includes(req.nextUrl.pathname)) {
+    // Define public routes that don't require authentication
+    const publicRoutes = ['/', '/login', '/signup', '/forgot-password']
+
+    // If user is not signed in and trying to access a protected route,
+    // redirect to login
+    if (!session && !publicRoutes.includes(req.nextUrl.pathname)) {
+        console.log('No session found, redirecting to login');
         return NextResponse.redirect(new URL('/login', req.url))
     }
 
-    // If user is signed in and the current path is /login or /signup,
-    // redirect the user to /
+    // If user is signed in and trying to access auth pages,
+    // redirect to home
     if (session && ['/login', '/signup'].includes(req.nextUrl.pathname)) {
+        console.log('Session found, redirecting to home');
         return NextResponse.redirect(new URL('/', req.url))
     }
 
