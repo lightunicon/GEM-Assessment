@@ -1,39 +1,55 @@
+"use client"
+
+import { useState, useEffect } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
-
-// Sample results data - in a real app, this would come from a database based on the user's answers
-const resultsData = [
-  { trait: "Forgiveness", score: 10 },
-  { trait: "Caring", score: 10 },
-  { trait: "Compassion", score: 9.6 },
-  { trait: "Detachment", score: 9.6 },
-  { trait: "Fair-mindedness", score: 8.3 },
-  { trait: "Forgiveness", score: 8.2 },
-  { trait: "Humility", score: 8.2 },
-  { trait: "Honesty", score: 8.0 },
-  { trait: "Intelligence", score: 7.9 },
-  { trait: "Joyfulness", score: 7.7 },
-  { trait: "Forgiveness", score: 6.2 },
-  { trait: "Forgiveness", score: 6.2 },
-  { trait: "Forgiveness", score: 5.6 },
-  { trait: "Forgiveness", score: 5.6 },
-  { trait: "Forgiveness", score: 5.6 },
-  { trait: "Forgiveness", score: 5.6 },
-  { trait: "Forgiveness", score: 5.6 },
-  { trait: "Forgiveness", score: 4.1 },
-  { trait: "Forgiveness", score: 4.1 },
-  { trait: "Forgiveness", score: 4.1 },
-  { trait: "Forgiveness", score: 3.7 },
-  { trait: "Forgiveness", score: 3.2 },
-  { trait: "Forgiveness", score: 2.1 },
-  { trait: "Forgiveness", score: 2.0 },
-  { trait: "Forgiveness", score: 1.8 },
-]
+import { ArrowRight, Lock } from "lucide-react"
+import type { AssessmentResult, DomainScore, LifeDomain } from "@/types/assessment"
+import SanctifiedLifeCircle from "@/components/assessment/sanctified-life-circle"
+import DomainDetail from "@/components/assessment/domain-detail"
 
 export default function ResultsPage() {
-  // Get max score for scaling the bars
-  const maxScore = 10
+  const [result, setResult] = useState<AssessmentResult | null>(null)
+  const [selectedDomain, setSelectedDomain] = useState<LifeDomain | null>(null)
+  const [isPremium, setIsPremium] = useState(false)
+  const [showUpgradePrompt, setShowUpgradePrompt] = useState(false)
+
+  useEffect(() => {
+    // Load results from localStorage
+    const savedResult = localStorage.getItem("assessmentResult")
+    if (savedResult) {
+      setResult(JSON.parse(savedResult))
+    }
+  }, [])
+
+  const handleDomainClick = (domain: LifeDomain) => {
+    if (isPremium) {
+      setSelectedDomain(domain)
+    } else {
+      setShowUpgradePrompt(true)
+    }
+  }
+
+  const handleUpgrade = () => {
+    setIsPremium(true)
+    setShowUpgradePrompt(false)
+  }
+
+  const getSelectedDomainScore = (): DomainScore | undefined => {
+    if (!result || !selectedDomain) return undefined
+    return result.domainScores.find((score) => score.domain === selectedDomain)
+  }
+
+  const selectedDomainScore = getSelectedDomainScore()
+
+  if (!result) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center">
+        <p>Loading your results...</p>
+      </div>
+    )
+  }
 
   return (
     <div className="min-h-screen flex flex-col bg-white">
@@ -53,27 +69,17 @@ export default function ResultsPage() {
 
       <main className="flex-1 py-8 md:py-12 px-4">
         <div className="max-w-5xl mx-auto">
-          <h1 className="text-2xl md:text-3xl font-bold text-center mb-8 md:mb-12">David, here are your results</h1>
+          <h1 className="text-2xl md:text-3xl font-bold text-center mb-8 md:mb-12">Your Sanctified Life Results</h1>
 
-          <div className="bg-blue-50 rounded-lg p-4 md:p-8">
-            {resultsData.map((result, index) => (
-              <div key={index} className="flex items-center mb-4">
-                <div className="w-8 h-8 md:w-10 md:h-10 bg-gray-300 rounded-full mr-2 md:mr-4 flex-shrink-0"></div>
-                <div className="w-20 md:w-32 text-xs md:text-sm font-medium mr-2">{result.trait}</div>
-                <div className="flex-1 relative h-6 md:h-8">
-                  <div className="absolute inset-0 bg-gray-200 rounded-full"></div>
-                  <div
-                    className="absolute inset-y-0 left-0 bg-pink-500 rounded-full flex items-center justify-end pr-1 md:pr-2 text-white text-xs md:text-sm font-medium"
-                    style={{ width: `${(result.score / maxScore) * 100}%`, minWidth: result.score > 0 ? "24px" : "0" }}
-                  >
-                    {result.score}
-                  </div>
-                </div>
-              </div>
-            ))}
+          <div className="bg-blue-50 rounded-lg p-4 md:p-8 mb-8">
+            <p className="text-center text-gray-700 mb-8">
+              Click on any life domain to see detailed insights and personalized recommendations.
+            </p>
+
+            <SanctifiedLifeCircle domainScores={result.domainScores} onDomainClick={handleDomainClick} />
           </div>
 
-          <div className="mt-8 md:mt-12 flex justify-center">
+          <div className="text-center mt-8 md:mt-12">
             <Link href="/">
               <Button className="bg-blue-primary hover:bg-blue-primary/90 text-white px-4 md:px-6 py-2">
                 Return to Home
@@ -95,6 +101,40 @@ export default function ResultsPage() {
           </div>
         </div>
       </footer>
+
+      {/* Premium upgrade prompt */}
+      {showUpgradePrompt && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-lg shadow-lg max-w-md w-full p-6">
+            <div className="text-center mb-6">
+              <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Lock className="h-8 w-8 text-blue-primary" />
+              </div>
+              <h2 className="text-2xl font-bold mb-2">Unlock Premium Insights</h2>
+              <p className="text-gray-600">
+                Upgrade to see detailed analysis of each life domain, including imbalanced attributes, linked behaviors,
+                and personalized recommendations.
+              </p>
+            </div>
+
+            <div className="space-y-4">
+              <Button className="w-full bg-blue-primary hover:bg-blue-primary/90" onClick={handleUpgrade}>
+                Upgrade Now
+                <ArrowRight className="ml-2 h-4 w-4" />
+              </Button>
+
+              <Button variant="outline" className="w-full" onClick={() => setShowUpgradePrompt(false)}>
+                Maybe Later
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Domain detail modal */}
+      {selectedDomainScore && (
+        <DomainDetail domainScore={selectedDomainScore} onClose={() => setSelectedDomain(null)} />
+      )}
     </div>
   )
 }

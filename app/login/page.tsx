@@ -1,6 +1,7 @@
 "use client"
 
 import type React from "react"
+
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
@@ -10,7 +11,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Separator } from "@/components/ui/separator"
 import Link from "next/link"
 import SiteLayout from "@/components/layout/site-layout"
-import { createClientComponentClient } from '@supabase/auth-helpers-nextjs'
+import { createClientComponentClient } from "@supabase/auth-helpers-nextjs"
 import { toast } from "sonner"
 
 export default function LoginPage() {
@@ -26,25 +27,62 @@ export default function LoginPage() {
     password: "",
   })
   const [isLoading, setIsLoading] = useState(false)
+  const [lastAttemptTime, setLastAttemptTime] = useState<number | null>(null)
+  const [attemptCount, setAttemptCount] = useState(0)
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target
-    setFormData({
-      ...formData,
-      [name]: value,
-    })
-    // Clear error when user starts typing
-    setErrors({
-      ...errors,
-      [name]: "",
-    })
-  }
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!validateForm()) return
 
-  const handleCheckboxChange = (checked: boolean) => {
-    setFormData({
-      ...formData,
-      rememberMe: checked,
-    })
+    const now = Date.now()
+    if (lastAttemptTime && now - lastAttemptTime < 5000) {
+      toast.error("Please wait a few seconds before trying again")
+      return
+    }
+
+    if (attemptCount >= 5) {
+      toast.error("Too many attempts. Please try again in 5 minutes.")
+      return
+    }
+
+    setIsLoading(true)
+    setLastAttemptTime(now)
+    setAttemptCount((prev) => prev + 1)
+
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: formData.email,
+        password: formData.password,
+      })
+
+      if (error) {
+        if (error.message.includes("rate limit")) {
+          toast.error("Too many login attempts. Please try again in 5 minutes.")
+          setAttemptCount(5)
+        } else {
+          toast.error(error.message || "Invalid email or password")
+        }
+        return
+      }
+
+      if (data.session) {
+        toast.success("Logged in successfully!")
+        setAttemptCount(0)
+        await new Promise((resolve) => setTimeout(resolve, 100))
+        router.push("/assessment")
+        router.refresh()
+      }
+    } catch (error: any) {
+      console.error("Login error:", error)
+      if (error.message.includes("rate limit")) {
+        toast.error("Too many login attempts. Please try again in 5 minutes.")
+        setAttemptCount(5)
+      } else {
+        toast.error(error.message || "Invalid email or password")
+      }
+    } finally {
+      setIsLoading(false)
+    }
   }
 
   const validateForm = () => {
@@ -68,40 +106,23 @@ export default function LoginPage() {
     return valid
   }
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!validateForm()) return
-
-    setIsLoading(true)
-    try {
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email: formData.email,
-        password: formData.password,
-      });
-
-      if (error) throw error
-
-      if (data.session) {
-        console.log('Login successful, session:', data.session);
-        toast.success("Logged in successfully!")
-        // Wait a moment to ensure session is established
-        await new Promise(resolve => setTimeout(resolve, 100));
-        router.push("/assessment")
-        router.refresh()
-      }
-    } catch (error: any) {
-      console.error('Login error:', error);
-      toast.error(error.message || "Invalid email or password")
-    } finally {
-      setIsLoading(false);
-    }
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target
+    setFormData({
+      ...formData,
+      [name]: value,
+    })
+    setErrors({
+      ...errors,
+      [name]: "",
+    })
   }
 
-  const handleGoogleLogin = () => {
-    // In a real app, this would initiate OAuth flow with Google
-    console.log("Google login initiated")
-    // For demo purposes, we'll just redirect to the home page
-    router.push("/")
+  const handleCheckboxChange = (checked: boolean) => {
+    setFormData({
+      ...formData,
+      rememberMe: checked,
+    })
   }
 
   return (
@@ -113,14 +134,8 @@ export default function LoginPage() {
             <p className="text-gray-600">Log in to continue your GEM journey</p>
           </div>
 
-          {/* Social Login Options */}
           <div className="space-y-4 mb-6">
-            <Button
-              type="button"
-              variant="outline"
-              className="w-full flex items-center justify-center gap-2 py-5"
-              onClick={handleGoogleLogin}
-            >
+            <Button type="button" variant="outline" className="w-full flex items-center justify-center gap-2 py-5">
               <svg width="20" height="20" viewBox="0 0 24 24">
                 <path
                   d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
@@ -139,27 +154,27 @@ export default function LoginPage() {
                   fill="#EA4335"
                 />
               </svg>
-              Log in with Google
+              <span className="ml-2">Sign in with Google</span>
             </Button>
 
             <Button type="button" variant="outline" className="w-full flex items-center justify-center gap-2 py-5">
               <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z" />
               </svg>
-              Log in with Facebook
+              <span className="ml-2">Sign in with Facebook</span>
             </Button>
           </div>
 
           <div className="relative my-6">
             <Separator />
             <span className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white px-2 text-sm text-gray-500">
-              or log in with email
+              or sign in with email
             </span>
           </div>
 
-          <form onSubmit={handleSubmit}>
+          <form onSubmit={handleSubmit} className="space-y-6">
             <div className="space-y-4">
-              <div className="space-y-2">
+              <div>
                 <Label htmlFor="email">Email Address</Label>
                 <Input
                   id="email"
@@ -170,10 +185,10 @@ export default function LoginPage() {
                   onChange={handleChange}
                   className={errors.email ? "border-red-500" : ""}
                 />
-                {errors.email && <p className="text-red-500 text-sm">{errors.email}</p>}
+                {errors.email && <p className="text-red-500 text-sm mt-1">{errors.email}</p>}
               </div>
 
-              <div className="space-y-2">
+              <div>
                 <div className="flex justify-between items-center">
                   <Label htmlFor="password">Password</Label>
                   <Link href="/forgot-password" className="text-sm text-blue-primary hover:underline">
@@ -189,34 +204,30 @@ export default function LoginPage() {
                   onChange={handleChange}
                   className={errors.password ? "border-red-500" : ""}
                 />
-                {errors.password && <p className="text-red-500 text-sm">{errors.password}</p>}
+                {errors.password && <p className="text-red-500 text-sm mt-1">{errors.password}</p>}
               </div>
+            </div>
 
-              <div className="flex items-center space-x-2">
-                <Checkbox id="remember" checked={formData.rememberMe} onCheckedChange={handleCheckboxChange} />
-                <Label htmlFor="remember" className="text-sm">
-                  Remember me
-                </Label>
-              </div>
+            <div className="flex items-center space-x-2">
+              <Checkbox id="remember" checked={formData.rememberMe} onCheckedChange={handleCheckboxChange} />
+              <Label htmlFor="remember" className="text-sm">
+                Remember me
+              </Label>
+            </div>
 
-              <Button
-                type="submit"
-                className="w-full bg-blue-primary hover:bg-blue-primary/90"
-                disabled={isLoading}
-              >
-                {isLoading ? "Logging in..." : "Log In"}
-              </Button>
+            <Button type="submit" className="w-full bg-blue-primary hover:bg-blue-primary/90" disabled={isLoading}>
+              {isLoading ? "Logging in..." : "Log In"}
+            </Button>
+
+            <div className="text-center">
+              <p className="text-sm text-gray-600">
+                Don't have an account?{" "}
+                <Link href="/signup" className="text-blue-primary hover:underline">
+                  Sign up
+                </Link>
+              </p>
             </div>
           </form>
-
-          <div className="mt-6 text-center">
-            <p className="text-gray-600">
-              Don&apos;t have an account?{" "}
-              <Link href="/signup" className="text-blue-primary hover:underline">
-                Sign up
-              </Link>
-            </p>
-          </div>
         </div>
       </main>
     </SiteLayout>

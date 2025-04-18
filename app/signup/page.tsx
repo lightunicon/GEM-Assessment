@@ -10,7 +10,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Separator } from "@/components/ui/separator"
 import Link from "next/link"
 import SiteLayout from "@/components/layout/site-layout"
-import { createClientComponentClient } from '@supabase/auth-helpers-nextjs'
+import { createClientComponentClient } from "@supabase/auth-helpers-nextjs"
 import { toast } from "sonner"
 
 export default function SignUpPage() {
@@ -248,11 +248,7 @@ export default function SignUpPage() {
               </div>
 
               <div className="flex items-center space-x-2">
-                <Checkbox
-                  id="terms"
-                  checked={formData.acceptTerms}
-                  onCheckedChange={handleCheckboxChange}
-                />
+                <Checkbox id="terms" checked={formData.acceptTerms} onCheckedChange={handleCheckboxChange} />
                 <Label htmlFor="terms" className="text-sm">
                   I agree to the{" "}
                   <Link href="/terms" className="text-blue-primary hover:underline">
@@ -262,11 +258,7 @@ export default function SignUpPage() {
               </div>
               {errors.acceptTerms && <p className="text-red-500 text-sm">{errors.acceptTerms}</p>}
 
-              <Button
-                type="submit"
-                className="w-full bg-blue-primary hover:bg-blue-primary/90"
-                disabled={isLoading}
-              >
+              <Button type="submit" className="w-full bg-blue-primary hover:bg-blue-primary/90" disabled={isLoading}>
                 {isLoading ? "Creating Account..." : "Create Account"}
               </Button>
             </div>
