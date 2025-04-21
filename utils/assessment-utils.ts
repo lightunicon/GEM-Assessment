@@ -1,139 +1,99 @@
-import type { UserResponse, LifeDomain, DomainScore, AssessmentResult } from "@/types/assessment"
-import { screeningQuestions, followUpQuestions, domainColors } from "@/data/questions"
+import { DOMAINS, DOMAIN_COLORS, allQuestions } from "@/data/questions"
+import type { AssessmentResult, Domain, DomainScore, UserResponse, VirtueScore } from "@/types/assessment"
 
-export const calculateDomainScores = (responses: UserResponse[]): DomainScore[] => {
-  const domains: LifeDomain[] = [
-    "Spiritual Practice",
-    "Purpose & Meaning",
-    "Service & Contribution",
-    "Relationships & Community",
-    "Health & Well-being",
-    "Growth & Learning",
-  ]
+export function calculateDomainScores(responses: UserResponse[]): DomainScore[] {
+  const domainScores: DomainScore[] = []
 
-  return domains.map((domain) => {
-    // Get all questions for this domain
-    const domainQuestions = [...screeningQuestions, ...followUpQuestions].filter((q) => q.domain === domain)
+  // Group responses by domain
+  const domainResponses: Record<Domain, number[]> = {} as Record<Domain, number[]>
 
-    // Get responses for this domain
-    const domainResponses = responses.filter((r) => domainQuestions.some((q) => q.id === r.questionId))
+  // Initialize domains with empty arrays
+  DOMAINS.forEach((domain) => {
+    domainResponses[domain] = []
+  })
 
-    // Calculate average score (1-5 scale)
-    const validResponses = domainResponses.filter((r) => r.response !== 6) // Exclude N/A responses
-
-    let score = 0
-    if (validResponses.length > 0) {
-      const sum = validResponses.reduce((acc, r) => acc + r.response, 0)
-      score = sum / validResponses.length
-    }
-
-    // Convert to 0-100 scale
-    const normalizedScore = Math.round((score / 5) * 100)
-
-    return {
-      domain,
-      score: normalizedScore,
-      color: domainColors[domain],
+  // Add responses to their respective domains
+  responses.forEach((response) => {
+    const question = allQuestions.find((q) => q.id === response.questionId)
+    if (question) {
+      domainResponses[question.domain].push(response.answer)
     }
   })
+
+  // Calculate average score for each domain
+  DOMAINS.forEach((domain) => {
+    const scores = domainResponses[domain]
+    const average = scores.length > 0 ? scores.reduce((sum, score) => sum + score, 0) / scores.length : 0
+
+    // Scale to 0-5 range
+    const scaledScore = Math.round(average * 10) / 10
+
+    domainScores.push({
+      domain,
+      score: scaledScore,
+      color: DOMAIN_COLORS[domain],
+    })
+  })
+
+  return domainScores
 }
 
-export const generateAssessmentResult = (responses: UserResponse[]): AssessmentResult => {
+export function calculateVirtueScores(responses: UserResponse[]): VirtueScore[] {
+  // Create a map to store virtue scores
+  const virtueScores: Map<string, { total: number; count: number; domain: Domain }> = new Map()
+
+  // Process each response
+  responses.forEach((response) => {
+    const question = allQuestions.find((q) => q.id === response.questionId)
+    if (question && question.virtues) {
+      // For each virtue associated with this question, add the response score
+      question.virtues.forEach((virtue) => {
+        const existingScore = virtueScores.get(virtue)
+        if (existingScore) {
+          existingScore.total += response.answer
+          existingScore.count += 1
+        } else {
+          virtueScores.set(virtue, {
+            total: response.answer,
+            count: 1,
+            domain: question.domain,
+          })
+        }
+      })
+    }
+  })
+
+  // Convert the map to an array of VirtueScore objects
+  const result: VirtueScore[] = []
+  virtueScores.forEach((data, virtue) => {
+    // Calculate average score and scale to 0-10
+    const averageScore = data.count > 0 ? (data.total / data.count) * 2 : 0
+    result.push({
+      name: virtue,
+      score: Math.round(averageScore * 10) / 10, // Round to 1 decimal place
+      domain: data.domain,
+    })
+  })
+
+  // Sort by score in descending order
+  return result.sort((a, b) => b.score - a.score)
+}
+
+export function createAssessmentResult(responses: UserResponse[]): AssessmentResult {
   return {
     domainScores: calculateDomainScores(responses),
+    virtueScores: calculateVirtueScores(responses),
     timestamp: new Date().toISOString(),
   }
 }
 
-export const shouldShowFollowUps = (domainResponses: UserResponse[]): boolean => {
-  if (domainResponses.length === 0) return false
-
-  // Calculate average score for the domain
-  const validResponses = domainResponses.filter((r) => r.response !== 6) // Exclude N/A
-  if (validResponses.length === 0) return false
-
-  const sum = validResponses.reduce((acc, r) => acc + r.response, 0)
-  const avg = sum / validResponses.length
-
-  // Show follow-ups if average score is <= 2 or >= 4
-  return avg <= 2 || avg >= 4
+export function getDomainFollowupThreshold(domainScore: number): boolean {
+  // Trigger follow-up questions if domain score is <= 2 or >= 4
+  return domainScore <= 2 || domainScore >= 4
 }
 
-export const getDomainsNeedingFollowUp = (responses: UserResponse[]): LifeDomain[] => {
-  const domains: LifeDomain[] = [
-    "Spiritual Practice",
-    "Purpose & Meaning",
-    "Service & Contribution",
-    "Relationships & Community",
-    "Health & Well-being",
-    "Growth & Learning",
-  ]
-
-  return domains.filter((domain) => {
-    const domainQuestions = screeningQuestions.filter((q) => q.domain === domain)
-    const domainResponses = responses.filter((r) => domainQuestions.some((q) => q.id === r.questionId))
-
-    return shouldShowFollowUps(domainResponses)
-  })
-}
-
-export const getDomainInsight = (domain: LifeDomain, score: number): string => {
-  if (score <= 40) {
-    switch (domain) {
-      case "Spiritual Practice":
-        return "Your spiritual practice needs attention and regular commitment."
-      case "Purpose & Meaning":
-        return "You may benefit from clarifying your life's purpose and direction."
-      case "Service & Contribution":
-        return "Finding ways to contribute to others could enhance your fulfillment."
-      case "Relationships & Community":
-        return "Your connections with others could use more nurturing and attention."
-      case "Health & Well-being":
-        return "Your physical and mental well-being needs more consistent care."
-      case "Growth & Learning":
-        return "Dedicating more time to personal growth would benefit you."
-      default:
-        return "This area needs attention and development."
-    }
-  } else if (score <= 70) {
-    switch (domain) {
-      case "Spiritual Practice":
-        return "Your spiritual practice is developing but could be more consistent."
-      case "Purpose & Meaning":
-        return "You have some clarity about your purpose but could deepen it further."
-      case "Service & Contribution":
-        return "You contribute to others but could find more meaningful ways to serve."
-      case "Relationships & Community":
-        return "Your relationships are moderately healthy but could be strengthened."
-      case "Health & Well-being":
-        return "You attend to your well-being but have room for improvement."
-      case "Growth & Learning":
-        return "You value growth but could be more intentional about learning."
-      default:
-        return "This area is developing well but has room for growth."
-    }
-  } else {
-    switch (domain) {
-      case "Spiritual Practice":
-        return "Your spiritual practice is strong and consistent."
-      case "Purpose & Meaning":
-        return "You have a clear sense of purpose that guides your actions."
-      case "Service & Contribution":
-        return "You contribute meaningfully to others and your community."
-      case "Relationships & Community":
-        return "Your relationships are nurturing and mutually supportive."
-      case "Health & Well-being":
-        return "You maintain excellent habits for your physical and mental health."
-      case "Growth & Learning":
-        return "You actively pursue growth and embrace new learning."
-      default:
-        return "This area is a strength for you."
-    }
-  }
-}
-
-export const getDomainScoreColor = (score: number): string => {
-  if (score <= 40) return "text-red-500"
-  if (score <= 70) return "text-yellow-500"
+export function getScoreColor(score: number): string {
+  if (score <= 2) return "text-red-500"
+  if (score <= 3.5) return "text-yellow-500"
   return "text-green-500"
 }

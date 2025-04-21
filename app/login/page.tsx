@@ -174,7 +174,7 @@ export default function LoginPage() {
 
           <form onSubmit={handleSubmit} className="space-y-6">
             <div className="space-y-4">
-              <div>
+              <div className="space-y-2">
                 <Label htmlFor="email">Email Address</Label>
                 <Input
                   id="email"
@@ -185,10 +185,10 @@ export default function LoginPage() {
                   onChange={handleChange}
                   className={errors.email ? "border-red-500" : ""}
                 />
-                {errors.email && <p className="text-red-500 text-sm mt-1">{errors.email}</p>}
+                {errors.email && <p className="text-red-500 text-sm">{errors.email}</p>}
               </div>
 
-              <div>
+              <div className="space-y-2">
                 <div className="flex justify-between items-center">
                   <Label htmlFor="password">Password</Label>
                   <Link href="/forgot-password" className="text-sm text-blue-primary hover:underline">
@@ -204,7 +204,7 @@ export default function LoginPage() {
                   onChange={handleChange}
                   className={errors.password ? "border-red-500" : ""}
                 />
-                {errors.password && <p className="text-red-500 text-sm mt-1">{errors.password}</p>}
+                {errors.password && <p className="text-red-500 text-sm">{errors.password}</p>}
               </div>
             </div>
 
@@ -218,16 +218,16 @@ export default function LoginPage() {
             <Button type="submit" className="w-full bg-blue-primary hover:bg-blue-primary/90" disabled={isLoading}>
               {isLoading ? "Logging in..." : "Log In"}
             </Button>
-
-            <div className="text-center">
-              <p className="text-sm text-gray-600">
-                Don't have an account?{" "}
-                <Link href="/signup" className="text-blue-primary hover:underline">
-                  Sign up
-                </Link>
-              </p>
-            </div>
           </form>
+
+          <div className="mt-6 text-center">
+            <p className="text-gray-600">
+              Don't have an account?{" "}
+              <Link href="/signup" className="text-blue-primary hover:underline">
+                Sign up
+              </Link>
+            </p>
+          </div>
         </div>
       </main>
     </SiteLayout>

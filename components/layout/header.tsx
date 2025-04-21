@@ -61,8 +61,8 @@ export default function Header() {
           >
             Blog
           </Link>
-          <Link href="/signup">
-            <Button className="bg-blue-primary hover:bg-blue-primary/90 text-white ml-2">Sign Up</Button>
+          <Link href="/signup" className="ml-2">
+            <Button className="bg-blue-primary hover:bg-blue-primary/90 text-white">Sign Up</Button>
           </Link>
         </nav>
         <Button className="md:hidden bg-blue-primary hover:bg-blue-primary/90 text-white" onClick={toggleMenu}>
@@ -125,7 +125,9 @@ export default function Header() {
               Blog
             </Link>
             <Link href="/signup" className="inline-block" onClick={() => setIsMenuOpen(false)}>
-              <Button className="bg-blue-primary hover:bg-blue-primary/90 text-white">Sign Up</Button>
+              <Button type="button" className="bg-blue-primary hover:bg-blue-primary/90 text-white">
+                Sign Up
+              </Button>
             </Link>
           </nav>
         </div>
