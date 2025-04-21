@@ -6,22 +6,30 @@ import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import type { UserResponse, AssessmentResult, DomainScore, VirtueScore } from "@/types/assessment"
 import { createAssessmentResult } from "@/utils/assessment-utils"
-import { DOMAINS, DOMAIN_COLORS } from "@/data/questions"
+import { DOMAINS, DOMAIN_COLORS, DOMAIN_DESCRIPTIONS } from "@/data/questions"
 import { motion } from "framer-motion"
 import VirtueProgressBar from "@/components/assessment/virtue-progress-bar"
 import PremiumUpgradeModal from "@/components/assessment/premium-upgrade-modal"
-import { ArrowLeft, Search, SlidersHorizontal } from "lucide-react"
+import { ArrowLeft, ChevronDown, ChevronUp, Search, SlidersHorizontal } from "lucide-react"
 import { Input } from "@/components/ui/input"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+// Import the useAuth hook at the top with other imports
+import { useAuth } from "@/contexts/auth-context"
+import { useToast } from "@/components/ui/use-toast"
 
 export default function ResultsPage() {
   const [result, setResult] = useState<AssessmentResult | null>(null)
   const [isPremium, setIsPremium] = useState(false)
   const [showUpgradeModal, setShowUpgradeModal] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
-  const [userName, setUserName] = useState("David")
+  // Replace the useState for userName with:
+  const { user, isLoading: authLoading, redirectToLogin } = useAuth()
+  const [userName, setUserName] = useState("")
   const [searchTerm, setSearchTerm] = useState("")
   const [filteredVirtues, setFilteredVirtues] = useState<VirtueScore[]>([])
   const [selectedDomain, setSelectedDomain] = useState<string | null>(null)
+  const [expandedDomains, setExpandedDomains] = useState<Record<string, boolean>>({})
+  const { toast } = useToast()
 
   useEffect(() => {
     try {
@@ -33,6 +41,16 @@ export default function ResultsPage() {
         const assessmentResult = createAssessmentResult(responses)
         setResult(assessmentResult)
         setFilteredVirtues(assessmentResult.virtueScores)
+
+        // Initialize all domains as collapsed
+        const domains = assessmentResult.domainScores.reduce(
+          (acc, domain) => {
+            acc[domain.domain] = false
+            return acc
+          },
+          {} as Record<string, boolean>,
+        )
+        setExpandedDomains(domains)
       } else {
         // If no responses found, create a default result with sample data
         const defaultDomainScores: DomainScore[] = DOMAINS.map((domain) => ({
@@ -69,12 +87,24 @@ export default function ResultsPage() {
           { name: "Self-care", score: 1.8, domain: "Health & Wellbeing" },
         ]
 
-        setResult({
+        const result = {
           domainScores: defaultDomainScores,
           virtueScores: sampleVirtues,
           timestamp: new Date().toISOString(),
-        })
+        }
+
+        setResult(result)
         setFilteredVirtues(sampleVirtues)
+
+        // Initialize all domains as collapsed
+        const domains = defaultDomainScores.reduce(
+          (acc, domain) => {
+            acc[domain.domain] = false
+            return acc
+          },
+          {} as Record<string, boolean>,
+        )
+        setExpandedDomains(domains)
       }
     } catch (error) {
       console.error("Error loading assessment results:", error)
@@ -91,12 +121,24 @@ export default function ResultsPage() {
         { name: "Discipline", score: 6.0, domain: "Health & Wellbeing" },
       ]
 
-      setResult({
+      const result = {
         domainScores: fallbackDomainScores,
         virtueScores: fallbackVirtues,
         timestamp: new Date().toISOString(),
-      })
+      }
+
+      setResult(result)
       setFilteredVirtues(fallbackVirtues)
+
+      // Initialize all domains as collapsed
+      const domains = fallbackDomainScores.reduce(
+        (acc, domain) => {
+          acc[domain.domain] = false
+          return acc
+        },
+        {} as Record<string, boolean>,
+      )
+      setExpandedDomains(domains)
     } finally {
       setIsLoading(false)
     }
@@ -119,6 +161,24 @@ export default function ResultsPage() {
     }
   }, [searchTerm, selectedDomain, result])
 
+  // Add this useEffect after the other useEffect hooks:
+  useEffect(() => {
+    if (!authLoading) {
+      if (!user) {
+        toast.error("Please log in to view your results")
+        redirectToLogin()
+      } else {
+        // Set user name from Supabase user metadata if available
+        if (user.user_metadata?.first_name) {
+          setUserName(user.user_metadata.first_name)
+        } else {
+          // Fallback to email or id
+          setUserName(user.email?.split("@")[0] || "User")
+        }
+      }
+    }
+  }, [user, authLoading, redirectToLogin, toast])
+
   const handleUpgrade = () => {
     setIsPremium(true)
   }
@@ -127,12 +187,33 @@ export default function ResultsPage() {
     setSelectedDomain(domain === selectedDomain ? null : domain)
   }
 
+  const toggleDomainExpand = (domain: string) => {
+    setExpandedDomains((prev) => ({
+      ...prev,
+      [domain]: !prev[domain],
+    }))
+  }
+
   // Calculate average score
-  const averageScore = result?.virtueScores
-    ? result.virtueScores.reduce((sum, virtue) => sum + virtue.score, 0) / result.virtueScores.length
+  const averageScore = result?.domainScores
+    ? result.domainScores.reduce((sum, domain) => sum + domain.score, 0) / result.domainScores.length
     : 0
 
-  if (isLoading) {
+  // Group virtues by domain
+  const virtuesByDomain =
+    result?.virtueScores.reduce(
+      (acc, virtue) => {
+        if (!acc[virtue.domain]) {
+          acc[virtue.domain] = []
+        }
+        acc[virtue.domain].push(virtue)
+        return acc
+      },
+      {} as Record<string, VirtueScore[]>,
+    ) || {}
+
+  // Update the loading check to include authLoading:
+  if (isLoading || authLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-purple-50/30">
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col items-center">
@@ -229,7 +310,7 @@ export default function ResultsPage() {
               <div className="p-6">
                 <div className="flex items-center justify-between mb-6">
                   <div>
-                    <p className="text-sm text-gray-500">Average Score</p>
+                    <p className="text-sm text-gray-500">Average Domain Score</p>
                     <p className="text-3xl font-bold">{averageScore.toFixed(1)}</p>
                   </div>
                   <div className="w-16 h-16 rounded-full bg-gradient-to-br from-pink-100 to-purple-100 flex items-center justify-center">
@@ -241,27 +322,30 @@ export default function ResultsPage() {
 
                 <div className="space-y-4">
                   <div>
-                    <p className="font-medium text-gray-700 mb-1">Top Virtues</p>
+                    <p className="font-medium text-gray-700 mb-1">Top Domains</p>
                     <ul className="text-sm text-gray-600 space-y-1">
-                      {result.virtueScores.slice(0, 3).map((virtue, i) => (
-                        <li key={i} className="flex justify-between">
-                          <span>{virtue.name}</span>
-                          <span className="font-medium">{virtue.score.toFixed(1)}</span>
-                        </li>
-                      ))}
+                      {[...result.domainScores]
+                        .sort((a, b) => b.score - a.score)
+                        .slice(0, 3)
+                        .map((domain, i) => (
+                          <li key={i} className="flex justify-between">
+                            <span>{domain.domain.split(" ")[0]}</span>
+                            <span className="font-medium">{domain.score.toFixed(1)}</span>
+                          </li>
+                        ))}
                     </ul>
                   </div>
 
                   <div>
                     <p className="font-medium text-gray-700 mb-1">Growth Areas</p>
                     <ul className="text-sm text-gray-600 space-y-1">
-                      {[...result.virtueScores]
+                      {[...result.domainScores]
                         .sort((a, b) => a.score - b.score)
                         .slice(0, 3)
-                        .map((virtue, i) => (
+                        .map((domain, i) => (
                           <li key={i} className="flex justify-between">
-                            <span>{virtue.name}</span>
-                            <span className="font-medium">{virtue.score.toFixed(1)}</span>
+                            <span>{domain.domain.split(" ")[0]}</span>
+                            <span className="font-medium">{domain.score.toFixed(1)}</span>
                           </li>
                         ))}
                     </ul>
@@ -281,6 +365,9 @@ export default function ResultsPage() {
                             ? "text-white"
                             : "bg-gray-100 text-gray-700 hover:bg-gray-200"
                         }`}
+                        style={{
+                          backgroundColor: selectedDomain === domain.domain ? domain.color : undefined,
+                        }}
                       >
                         {domain.domain.split(" ")[0]}
                       </button>
@@ -319,7 +406,7 @@ export default function ResultsPage() {
             >
               <div className="bg-gradient-to-r from-blue-50 to-purple-50 p-4 border-b border-gray-100">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                  <h2 className="text-xl font-bold text-gray-800">Your Virtues</h2>
+                  <h2 className="text-xl font-bold text-gray-800">Your Life Domains</h2>
 
                   <div className="flex flex-col md:flex-row gap-2 md:items-center">
                     <div className="relative">
@@ -341,21 +428,83 @@ export default function ResultsPage() {
               </div>
 
               <div className="p-4 md:p-6 max-h-[600px] overflow-y-auto custom-scrollbar">
-                <div className="space-y-1">
-                  {filteredVirtues.map((virtue, index) => (
-                    <VirtueProgressBar
-                      key={`${virtue.name}-${index}`}
-                      name={virtue.name}
-                      score={virtue.score}
-                      delay={index * 0.03}
-                      index={index}
-                    />
-                  ))}
-                </div>
+                <Tabs defaultValue="domains" className="w-full">
+                  <TabsList className="mb-4">
+                    <TabsTrigger value="domains">Life Domains</TabsTrigger>
+                    <TabsTrigger value="virtues">All Virtues</TabsTrigger>
+                  </TabsList>
 
-                {filteredVirtues.length === 0 && (
-                  <div className="text-center py-8 text-gray-500">No virtues match your search</div>
-                )}
+                  <TabsContent value="domains" className="space-y-4">
+                    {result.domainScores
+                      .sort((a, b) => b.score - a.score)
+                      .map((domain, index) => (
+                        <motion.div
+                          key={domain.domain}
+                          initial={{ opacity: 0, y: 10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ duration: 0.4, delay: index * 0.1 }}
+                          className="bg-white border border-gray-100 rounded-lg shadow-sm overflow-hidden"
+                        >
+                          <div
+                            className="p-4 flex justify-between items-center cursor-pointer"
+                            onClick={() => toggleDomainExpand(domain.domain)}
+                            style={{ backgroundColor: `${domain.color}20` }}
+                          >
+                            <div className="flex items-center gap-3">
+                              <div
+                                className="w-12 h-12 rounded-full flex items-center justify-center text-white"
+                                style={{ backgroundColor: domain.color }}
+                              >
+                                <span className="text-xl font-bold">{domain.score.toFixed(1)}</span>
+                              </div>
+                              <div>
+                                <h3 className="font-bold text-lg">{domain.domain}</h3>
+                                <p className="text-sm text-gray-600">{DOMAIN_DESCRIPTIONS[domain.domain]}</p>
+                              </div>
+                            </div>
+                            <button className="p-2 rounded-full hover:bg-black/5">
+                              {expandedDomains[domain.domain] ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
+                            </button>
+                          </div>
+
+                          {expandedDomains[domain.domain] && virtuesByDomain[domain.domain] && (
+                            <div className="p-4 bg-gray-50">
+                              <h4 className="font-medium text-sm text-gray-500 mb-3">Related Virtues</h4>
+                              <div className="space-y-2">
+                                {virtuesByDomain[domain.domain]
+                                  .sort((a, b) => b.score - a.score)
+                                  .map((virtue, virtueIndex) => (
+                                    <VirtueProgressBar
+                                      key={`${virtue.name}-${virtueIndex}`}
+                                      name={virtue.name}
+                                      score={virtue.score}
+                                      delay={virtueIndex * 0.05}
+                                      index={virtueIndex}
+                                    />
+                                  ))}
+                              </div>
+                            </div>
+                          )}
+                        </motion.div>
+                      ))}
+                  </TabsContent>
+
+                  <TabsContent value="virtues" className="space-y-1">
+                    {filteredVirtues.map((virtue, index) => (
+                      <VirtueProgressBar
+                        key={`${virtue.name}-${index}`}
+                        name={virtue.name}
+                        score={virtue.score}
+                        delay={index * 0.03}
+                        index={index}
+                      />
+                    ))}
+
+                    {filteredVirtues.length === 0 && (
+                      <div className="text-center py-8 text-gray-500">No virtues match your search</div>
+                    )}
+                  </TabsContent>
+                </Tabs>
               </div>
             </motion.div>
           </div>

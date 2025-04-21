@@ -2,7 +2,7 @@
 
 import type React from "react"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -29,6 +29,15 @@ export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false)
   const [lastAttemptTime, setLastAttemptTime] = useState<number | null>(null)
   const [attemptCount, setAttemptCount] = useState(0)
+  const [redirectPath, setRedirectPath] = useState("/")
+
+  useEffect(() => {
+    // Check if there's a redirect path stored in localStorage
+    const storedRedirectPath = localStorage.getItem("redirectAfterLogin")
+    if (storedRedirectPath) {
+      setRedirectPath(storedRedirectPath)
+    }
+  }, [])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -68,9 +77,16 @@ export default function LoginPage() {
       if (data.session) {
         toast.success("Logged in successfully!")
         setAttemptCount(0)
-        await new Promise((resolve) => setTimeout(resolve, 100))
-        router.push("/assessment")
-        router.refresh()
+
+        // Clear the stored redirect path
+        const redirectTo = redirectPath
+        localStorage.removeItem("redirectAfterLogin")
+
+        // Redirect to home page first (as requested)
+        router.push("/")
+
+        // If there was a specific redirect path (like /assessment), we'll handle that
+        // in the hero section when they click the button again
       }
     } catch (error: any) {
       console.error("Login error:", error)

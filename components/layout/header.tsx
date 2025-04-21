@@ -5,11 +5,13 @@ import Link from "next/link"
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { useScrollToHash } from "@/hooks/use-scroll-to-hash"
-import { X, Menu } from "lucide-react"
+import { X, Menu, LogOut } from "lucide-react"
+import { useAuth } from "@/contexts/auth-context"
 
 export default function Header() {
   const { handleScrollToHash } = useScrollToHash()
   const [isMenuOpen, setIsMenuOpen] = useState(false)
+  const { user, isLoading, signOut } = useAuth()
 
   const toggleMenu = () => setIsMenuOpen(!isMenuOpen)
 
@@ -61,9 +63,24 @@ export default function Header() {
           >
             Blog
           </Link>
-          <Link href="/signup" className="ml-2">
-            <Button className="bg-blue-primary hover:bg-blue-primary/90 text-white">Sign Up</Button>
-          </Link>
+
+          {isLoading ? (
+            <div className="h-10 w-24 bg-gray-200 animate-pulse rounded"></div>
+          ) : user ? (
+            <div className="flex items-center gap-4">
+              <span className="text-sm font-medium">
+                {user.user_metadata?.first_name || user.email?.split("@")[0] || "User"}
+              </span>
+              <Button variant="outline" size="sm" className="flex items-center gap-1" onClick={signOut}>
+                <LogOut size={16} />
+                <span>Logout</span>
+              </Button>
+            </div>
+          ) : (
+            <Link href="/signup" className="ml-2">
+              <Button className="bg-blue-primary hover:bg-blue-primary/90 text-white">Sign Up</Button>
+            </Link>
+          )}
         </nav>
         <Button className="md:hidden bg-blue-primary hover:bg-blue-primary/90 text-white" onClick={toggleMenu}>
           {isMenuOpen ? <X size={20} /> : <Menu size={20} />}
@@ -124,11 +141,34 @@ export default function Header() {
             >
               Blog
             </Link>
-            <Link href="/signup" className="inline-block" onClick={() => setIsMenuOpen(false)}>
-              <Button type="button" className="bg-blue-primary hover:bg-blue-primary/90 text-white">
-                Sign Up
-              </Button>
-            </Link>
+
+            {user ? (
+              <>
+                <div className="py-2 border-t border-gray-100">
+                  <span className="text-sm font-medium">
+                    Signed in as {user.user_metadata?.first_name || user.email?.split("@")[0] || "User"}
+                  </span>
+                </div>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="flex items-center justify-center gap-1 w-full"
+                  onClick={() => {
+                    signOut()
+                    setIsMenuOpen(false)
+                  }}
+                >
+                  <LogOut size={16} />
+                  <span>Logout</span>
+                </Button>
+              </>
+            ) : (
+              <Link href="/signup" className="inline-block" onClick={() => setIsMenuOpen(false)}>
+                <Button type="button" className="bg-blue-primary hover:bg-blue-primary/90 text-white w-full">
+                  Sign Up
+                </Button>
+              </Link>
+            )}
           </nav>
         </div>
       )}

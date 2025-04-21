@@ -1,8 +1,24 @@
-import Link from "next/link"
+"use client"
+
+import { useAuth } from "@/contexts/auth-context"
+import { useRouter } from "next/navigation"
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
 
 export default function HeroSection() {
+  const { user, isLoading, redirectToLogin } = useAuth()
+  const router = useRouter()
+
+  const handleStartAssessment = () => {
+    if (user) {
+      // User is logged in, redirect directly to assessment
+      router.push("/assessment")
+    } else {
+      // User is not logged in, redirect to login page
+      redirectToLogin()
+    }
+  }
+
   return (
     <section className="mx-auto pt-12 md:pt-[100px] pb-12 md:pb-24 relative px-4">
       <div className="mx-auto text-center max-w-[908px] w-full">
@@ -14,28 +30,30 @@ export default function HeroSection() {
           virtues.
         </p>
         <div className="relative pt-[15.57px]">
-          <Link href="/assessment">
-            <div
-              className="absolute top-0 bg-white text-black font-medium px-6 py-2 z-10 left-1/2 transform -translate-x-1/2 mt-4"
-              style={{
-                width: "280px",
-                height: "84px",
-                opacity: "0.2",
-                borderRadius: "444px",
-              }}
-            ></div>
-            <Button
-              className="absolute top-0 bg-white hover:bg-gray-100 text-black font-medium px-4 md:px-6 py-2 rounded-full z-10 left-1/2 transform -translate-x-1/2 mt-4"
-              style={{
-                width: "280px",
-                height: "54px",
-                borderRadius: "222px",
-                top: "15px",
-              }}
-            >
-              <p className="font-semibold text-base md:text-lg text-center">Start Your Free Assessment</p>
-            </Button>
-          </Link>
+          <div
+            className="absolute top-0 bg-white text-black font-medium px-6 py-2 z-10 left-1/2 transform -translate-x-1/2 mt-4"
+            style={{
+              width: "280px",
+              height: "84px",
+              opacity: "0.2",
+              borderRadius: "444px",
+            }}
+          ></div>
+          <Button
+            onClick={handleStartAssessment}
+            className="absolute top-0 bg-white hover:bg-gray-100 text-black font-medium px-4 md:px-6 py-2 rounded-full z-10 left-1/2 transform -translate-x-1/2 mt-4"
+            style={{
+              width: "280px",
+              height: "54px",
+              borderRadius: "222px",
+              top: "15px",
+            }}
+            disabled={isLoading}
+          >
+            <p className="font-semibold text-base md:text-lg text-center">
+              {isLoading ? "Loading..." : "Start Your Free Assessment"}
+            </p>
+          </Button>
           <div className="relative pt-[15px] mt-16">
             <div className="flex justify-center">
               <Image
