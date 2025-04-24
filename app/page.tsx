@@ -10,6 +10,7 @@ import HowItWorksSection from "@/components/home/how-it-works-section"
 import BenefitsSection from "@/components/home/benefits-section"
 import TestimonialsSection from "@/components/home/testimonials-section"
 import CTASection from "@/components/home/cta-section"
+import { motion } from "framer-motion"
 
 export default function Home() {
   // We still need to initialize useScrollToHash even though we use it in the header
@@ -17,7 +18,12 @@ export default function Home() {
 
   return (
     <SiteLayout>
-      <div className="max-w-[1920px] mx-auto">
+      <motion.div
+        className="max-w-[1920px] mx-auto"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.5 }}
+      >
         <HeroSection />
         <ProblemSection />
         <CoreConceptSection />
@@ -26,7 +32,7 @@ export default function Home() {
         <BenefitsSection />
         <TestimonialsSection />
         <CTASection />
-      </div>
+      </motion.div>
     </SiteLayout>
   )
 }

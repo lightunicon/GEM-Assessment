@@ -56,6 +56,7 @@ export default function AssessmentPage() {
       const domainScores = calculateDomainScores(responses)
 
       // Determine which domains need follow-up questions
+      // Flag domains with scores <= 2 or >= 4
       const domainsForFollowup = domainScores
         .filter((score) => getDomainFollowupThreshold(score.score))
         .map((score) => score.domain)
@@ -312,7 +313,7 @@ export default function AssessmentPage() {
               {/* Progress bar */}
               <div className="relative h-0.5 bg-gray-200 w-full">
                 <motion.div
-                  className="absolute top-0 left-0 h-full bg-teal-primary"
+                  className="absolute top-0 left-0 h-full bg-blue-primary"
                   initial={{ width: 0 }}
                   animate={{ width: `${progressPercentage}%` }}
                   transition={{ duration: 0.5 }}
