@@ -8,9 +8,7 @@ import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { ArrowLeft, Download, Search } from "lucide-react"
 import { motion } from "framer-motion"
-import { useAuth } from "@/contexts/auth-context"
-import { toast } from "sonner"
-import type { VirtueScore } from "@/types/assessment"
+import type { VirtueScore, AssessmentResult } from "@/types/assessment"
 import { Input } from "@/components/ui/input"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 
@@ -30,8 +28,61 @@ export default function InsightsPage() {
   const [isLoading, setIsLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState("")
   const [activeTab, setActiveTab] = useState("all")
-  const { user, isLoading: authLoading, redirectToLogin } = useAuth()
-  const [userName, setUserName] = useState("")
+  const [userName, setUserName] = useState("Guest")
+
+  useEffect(() => {
+    // Try to get user info from localStorage
+    try {
+      const userInfo = localStorage.getItem("gem_user_info")
+      if (userInfo) {
+        const { name } = JSON.parse(userInfo)
+        if (name) {
+          setUserName(name)
+          return
+        }
+      }
+    } catch (error) {
+      console.error("Error loading user info:", error)
+    }
+
+    // Fallback to default name
+    setUserName("Guest")
+  }, [])
+
+  useEffect(() => {
+    try {
+      // Try to load assessment result from localStorage
+      const savedResult = localStorage.getItem("gem_assessment_result")
+
+      if (savedResult) {
+        const result = JSON.parse(savedResult) as AssessmentResult
+        if (result.virtueScores && Array.isArray(result.virtueScores)) {
+          setVirtueScores(result.virtueScores)
+          setFilteredScores(result.virtueScores)
+          setIsLoading(false)
+          return
+        }
+      }
+
+      // If no valid result found, generate random scores
+      const scores = generateVirtueScores()
+      setVirtueScores(scores)
+      setFilteredScores(scores)
+    } catch (error) {
+      console.error("Error loading virtue scores:", error)
+      // Create fallback data if there's an error
+      const fallbackVirtues: VirtueScore[] = [
+        { name: "Compassion", score: 6.0, domain: "Service & Contribution" },
+        { name: "Patience", score: 6.0, domain: "Human Connection" },
+        { name: "Discipline", score: 6.0, domain: "Health & Wellbeing" },
+      ]
+
+      setVirtueScores(fallbackVirtues)
+      setFilteredScores(fallbackVirtues)
+    } finally {
+      setIsLoading(false)
+    }
+  }, [])
 
   // Generate random scores for all 58 virtues
   const generateVirtueScores = () => {
@@ -172,45 +223,6 @@ export default function InsightsPage() {
       .sort((a, b) => b.score - a.score) // Sort by score descending
   }
 
-  useEffect(() => {
-    try {
-      // Generate virtue scores
-      const scores = generateVirtueScores()
-      setVirtueScores(scores)
-      setFilteredScores(scores)
-    } catch (error) {
-      console.error("Error loading virtue scores:", error)
-      // Create fallback data if there's an error
-      const fallbackVirtues: VirtueScore[] = [
-        { name: "Compassion", score: 6.0, domain: "Service & Contribution" },
-        { name: "Patience", score: 6.0, domain: "Human Connection" },
-        { name: "Discipline", score: 6.0, domain: "Health & Wellbeing" },
-      ]
-
-      setVirtueScores(fallbackVirtues)
-      setFilteredScores(fallbackVirtues)
-    } finally {
-      setIsLoading(false)
-    }
-  }, [])
-
-  useEffect(() => {
-    if (!authLoading) {
-      if (!user) {
-        toast.error("Please log in to view your insights")
-        redirectToLogin()
-      } else {
-        // Set user name from Supabase user metadata if available
-        if (user.user_metadata?.first_name) {
-          setUserName(user.user_metadata.first_name)
-        } else {
-          // Fallback to email or id
-          setUserName(user.email?.split("@")[0] || "User")
-        }
-      }
-    }
-  }, [user, authLoading, redirectToLogin])
-
   // Filter virtues based on search query and active tab
   useEffect(() => {
     let filtered = [...virtueScores]
@@ -241,7 +253,7 @@ export default function InsightsPage() {
     setSearchQuery(e.target.value)
   }
 
-  if (isLoading || authLoading) {
+  if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-white">
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col items-center">

@@ -9,45 +9,58 @@ import { ArrowLeft, ArrowRight } from "lucide-react"
 import { screeningQuestions, followupQuestions } from "@/data/questions"
 import type { Question, UserResponse, Domain } from "@/types/assessment"
 import { getDomainFollowupThreshold, calculateDomainScores } from "@/utils/assessment-utils"
-import { motion, AnimatePresence } from "framer-motion"
-import { useAuth } from "@/contexts/auth-context"
-import { toast } from "sonner"
+import { motion } from "framer-motion"
+// Import Swiper and modules
+import { Swiper, SwiperSlide } from "swiper/react"
+import { Navigation, Pagination, A11y } from "swiper/modules"
+import "swiper/css"
+import "swiper/css/navigation"
+import "swiper/css/pagination"
+
+// Key for storing responses in localStorage
+const STORAGE_KEY = "gem_assessment_responses"
 
 export default function AssessmentPage() {
   const router = useRouter()
-  const { user, isLoading: authLoading, redirectToLogin } = useAuth()
   const [currentQuestion, setCurrentQuestion] = useState(0)
   const [phase, setPhase] = useState<"screen" | "followup">("screen")
   const [responses, setResponses] = useState<UserResponse[]>([])
   const [questions, setQuestions] = useState<Question[]>(screeningQuestions)
   const [domainsNeedingFollowup, setDomainsNeedingFollowup] = useState<Domain[]>([])
   const [followupQuestionsFiltered, setFollowupQuestionsFiltered] = useState<Question[]>([])
-  const [direction, setDirection] = useState(0) // -1 for left, 1 for right
   const [selectedValue, setSelectedValue] = useState<number | null>(null)
-  const contentRef = useRef<HTMLDivElement>(null)
   const [isTransitioning, setIsTransitioning] = useState(false)
   const [hasGoneBack, setHasGoneBack] = useState(false)
-  const [userName, setUserName] = useState("")
+  const [userName, setUserName] = useState("Guest")
   const [pageLoading, setPageLoading] = useState(true)
 
-  // Check authentication and redirect if not logged in
+  // Swiper instance reference
+  const swiperRef = useRef<any>(null)
+
+  // Load any existing responses from localStorage when the component mounts
   useEffect(() => {
-    if (!authLoading) {
-      if (!user) {
-        toast.error("Please log in to access the assessment")
-        redirectToLogin()
-      } else {
-        // Set user name from Supabase user metadata if available
-        if (user.user_metadata?.first_name) {
-          setUserName(user.user_metadata.first_name)
-        } else {
-          // Fallback to email or id
-          setUserName(user.email?.split("@")[0] || "User")
-        }
-        setPageLoading(false)
+    try {
+      const savedResponses = localStorage.getItem(STORAGE_KEY)
+      if (savedResponses) {
+        setResponses(JSON.parse(savedResponses))
       }
+    } catch (error) {
+      console.error("Error loading saved responses:", error)
     }
-  }, [user, authLoading, redirectToLogin])
+
+    setPageLoading(false)
+  }, [])
+
+  // Save responses to localStorage whenever they change
+  useEffect(() => {
+    if (responses.length > 0) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(responses))
+    }
+  }, [responses])
+
+  const saveResponsesToLocalStorage = () => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(responses))
+  }
 
   // Handle completion of screening phase
   useEffect(() => {
@@ -70,38 +83,43 @@ export default function AssessmentPage() {
         setFollowupQuestionsFiltered(filteredFollowups)
         setPhase("followup")
         setCurrentQuestion(0)
+        // Reset swiper to first slide when changing phases
+        if (swiperRef.current) {
+          swiperRef.current.slideTo(0)
+        }
       } else {
-        // If no follow-ups needed, proceed to results
+        // If no follow-ups needed, proceed to completion form
         saveResponsesToLocalStorage()
-        router.push("/assessment/results")
+        router.push("/assessment/complete")
       }
     } else if (phase === "followup" && currentQuestion >= followupQuestionsFiltered.length) {
-      // All questions completed, go to results
-      saveResponsesToLocalStorage()
-      router.push("/assessment/results")
+      // All questions completed, go to the completion form
+      router.push("/assessment/complete")
     }
   }, [currentQuestion, phase, responses, router])
 
-  // Reset scroll position when question changes
-  useEffect(() => {
-    if (contentRef.current) {
-      contentRef.current.scrollTo(0, 0)
-    }
-  }, [currentQuestion, phase])
-
+  // Handle going to previous question
   const goToPreviousQuestion = () => {
     if (isTransitioning || (currentQuestion === 0 && phase === "screen")) return
 
     setIsTransitioning(true)
-    setDirection(-1)
     setHasGoneBack(true)
 
     if (currentQuestion > 0) {
       setCurrentQuestion(currentQuestion - 1)
+      if (swiperRef.current) {
+        swiperRef.current.slidePrev()
+      }
     } else if (phase === "followup") {
       // Go back to screening phase if at first followup question
       setPhase("screen")
       setCurrentQuestion(screeningQuestions.length - 1)
+      // When switching back to screening phase, need to reset the swiper
+      if (swiperRef.current) {
+        setTimeout(() => {
+          swiperRef.current.slideTo(screeningQuestions.length - 1)
+        }, 0)
+      }
     }
 
     setTimeout(() => {
@@ -132,7 +150,9 @@ export default function AssessmentPage() {
 
     // Automatically move to next question after a short delay
     setTimeout(() => {
-      setDirection(1)
+      if (swiperRef.current) {
+        swiperRef.current.slideNext()
+      }
       setCurrentQuestion(currentQuestion + 1)
       setIsTransitioning(false)
       setSelectedValue(null)
@@ -151,23 +171,29 @@ export default function AssessmentPage() {
     if (!hasAnswered) return // Don't proceed if question hasn't been answered
 
     setIsTransitioning(true)
-    setDirection(1)
-    setCurrentQuestion(currentQuestion + 1)
     setHasGoneBack(false)
+
+    if (swiperRef.current) {
+      swiperRef.current.slideNext()
+    }
+    setCurrentQuestion(currentQuestion + 1)
 
     setTimeout(() => {
       setIsTransitioning(false)
     }, 500)
   }
 
-  // Save responses to localStorage
-  const saveResponsesToLocalStorage = () => {
-    localStorage.setItem("assessmentResponses", JSON.stringify(responses))
+  // Handle Swiper slide change
+  const handleSlideChange = (swiper: any) => {
+    if (!isTransitioning) {
+      setCurrentQuestion(swiper.activeIndex)
+    }
   }
 
-  const currentQuestionObj =
-    phase === "screen" ? screeningQuestions[currentQuestion] : followupQuestionsFiltered[currentQuestion]
+  // Prepare current questions array based on phase
+  const currentQuestions = phase === "screen" ? screeningQuestions : followupQuestionsFiltered
 
+  const currentQuestionObj = currentQuestions[currentQuestion]
   const currentResponse = responses.find((r) => r.questionId === currentQuestionObj?.id)
   const totalQuestions =
     phase === "screen" ? screeningQuestions.length : screeningQuestions.length + followupQuestionsFiltered.length
@@ -179,7 +205,7 @@ export default function AssessmentPage() {
   const progressPercentage = (answeredQuestions / totalQuestions) * 100
   const roundedPercentage = Math.round(progressPercentage)
 
-  if (authLoading || pageLoading) {
+  if (pageLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-white">
         <div className="flex flex-col items-center">
@@ -192,104 +218,103 @@ export default function AssessmentPage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-white">
-      <header className="py-4 md:py-6 px-4 md:px-8 bg-white">
-        <Link href="/" className="flex items-center">
-          <Image
-            src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/logo-xftIcMySgRBtiVM8WAeEcaNrlNg0pe.png"
-            alt="GEM - Growth Equilibrium Mapping"
-            width={140}
-            height={50}
-            className="h-8 md:h-10 w-auto"
-          />
-        </Link>
-        {userName && (
-          <div className="absolute top-4 md:top-6 right-4 md:right-8">
-            <p className="text-sm text-gray-600">
-              Welcome, <span className="font-medium">{userName}</span>
-            </p>
-          </div>
-        )}
+      <header className="py-4 px-4 md:px-8 bg-white border-b">
+        <div className="max-w-7xl mx-auto">
+          <Link href="/" className="flex items-center">
+            <Image
+              src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/logo-xftIcMySgRBtiVM8WAeEcaNrlNg0pe.png"
+              alt="GEM - Growth Equilibrium Mapping"
+              width={140}
+              height={50}
+              className="h-8 md:h-10 w-auto"
+            />
+          </Link>
+        </div>
       </header>
 
-      <main className="flex-1 flex flex-col items-center justify-center px-4 md:px-8" ref={contentRef}>
-        <AnimatePresence initial={false} mode="wait" custom={direction}>
-          {currentQuestionObj && (
-            <motion.div
-              key={currentQuestionObj.id}
-              custom={direction}
-              initial={{ opacity: 0, x: direction * 200 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: direction * -200 }}
-              transition={{ type: "spring", stiffness: 300, damping: 30 }}
-              className="w-full max-w-3xl flex flex-col items-center justify-center py-8 md:py-16"
-            >
-              <div className="text-center mb-16 md:mb-24 w-full">
-                <h1 className="text-2xl md:text-3xl font-bold mb-8 md:mb-16">{currentQuestionObj.text}</h1>
-              </div>
-
-              <div className="w-full">
-                <div className="relative">
-                  {/* Line connecting circles */}
-                  <div className="absolute top-5 left-0 right-0 h-0.5 bg-gray-200 -translate-y-1/2"></div>
-
-                  {/* Rating circles */}
-                  <div className="flex justify-between relative">
-                    {[1, 2, 3, 4, 5].map((value) => {
-                      const isSelected = currentResponse?.answer === value
-                      return (
-                        <button
-                          key={value}
-                          onClick={() => handleAnswer(value)}
-                          disabled={isTransitioning}
-                          className={`w-10 h-10 rounded-full flex items-center justify-center z-10 transition-all ${
-                            isSelected
-                              ? "bg-blue-primary text-white"
-                              : "bg-white border-2 border-gray-300 hover:border-blue-primary"
-                          } ${isTransitioning ? "opacity-50 cursor-not-allowed" : ""}`}
-                          aria-label={`Rate ${value} out of 5}`}
-                        >
-                          {isSelected && <span className="sr-only">Selected: </span>}
-                        </button>
-                      )
-                    })}
+      <main className="flex-1 flex flex-col items-center justify-center px-4 md:px-8">
+        <div className="w-full max-w-3xl">
+          <Swiper
+            modules={[Navigation, Pagination, A11y]}
+            spaceBetween={50}
+            slidesPerView={1}
+            allowTouchMove={false} // Disable swiping - we control navigation
+            onSwiper={(swiper) => (swiperRef.current = swiper)}
+            onSlideChange={handleSlideChange}
+            className="py-8 md:py-16"
+          >
+            {currentQuestions.map((question, index) => (
+              <SwiperSlide key={question.id}>
+                <div className="w-full flex flex-col items-center justify-center">
+                  <div className="text-center mb-16 md:mb-24 w-full">
+                    <h1 className="text-2xl md:text-3xl font-bold mb-8 md:mb-16">{question.text}</h1>
                   </div>
 
-                  {/* Labels */}
-                  <div className="flex justify-between mt-2 text-sm text-gray-600">
-                    <span className="text-center w-20 -ml-5">Not True</span>
-                    <span className="text-center w-24">Sometimes True</span>
-                    <span className="text-center w-16">Neutral</span>
-                    <span className="text-center w-20">Mostly True</span>
-                    <span className="text-center w-20 -mr-5">Always True</span>
+                  <div className="w-full">
+                    <div className="relative">
+                      {/* Line connecting circles */}
+                      <div className="absolute top-5 left-0 right-0 h-0.5 bg-gray-200 -translate-y-1/2"></div>
+
+                      {/* Rating circles */}
+                      <div className="flex justify-between relative">
+                        {[1, 2, 3, 4, 5].map((value) => {
+                          const isSelected = responses.find((r) => r.questionId === question.id)?.answer === value
+                          return (
+                            <button
+                              key={value}
+                              onClick={() => handleAnswer(value)}
+                              disabled={isTransitioning}
+                              className={`w-10 h-10 rounded-full flex items-center justify-center z-10 transition-all ${
+                                isSelected
+                                  ? "bg-blue-primary text-white"
+                                  : "bg-white border-2 border-gray-300 hover:border-blue-primary"
+                              } ${isTransitioning ? "opacity-50 cursor-not-allowed" : ""}`}
+                              aria-label={`Rate ${value} out of 5}`}
+                            >
+                              {isSelected && <span className="sr-only">Selected: </span>}
+                            </button>
+                          )
+                        })}
+                      </div>
+
+                      {/* Labels */}
+                      <div className="flex justify-between mt-2 text-sm text-gray-600">
+                        <span className="text-center w-20 -ml-5">Not True</span>
+                        <span className="text-center w-24">Sometimes True</span>
+                        <span className="text-center w-16">Neutral</span>
+                        <span className="text-center w-20">Mostly True</span>
+                        <span className="text-center w-20 -mr-5">Always True</span>
+                      </div>
+                    </div>
                   </div>
                 </div>
-              </div>
+              </SwiperSlide>
+            ))}
+          </Swiper>
 
-              {/* Update the navigation buttons section in the JSX */}
-              <div className="flex justify-center gap-8 mt-24">
-                <Button
-                  variant="outline"
-                  className="rounded-full w-12 h-12 p-0"
-                  onClick={goToPreviousQuestion}
-                  disabled={isTransitioning || (currentQuestion === 0 && phase === "screen")}
-                >
-                  <ArrowLeft className="h-5 w-5" />
-                </Button>
+          {/* Navigation buttons */}
+          <div className="flex justify-center gap-8 mt-8">
+            <Button
+              variant="outline"
+              className="rounded-full w-12 h-12 p-0"
+              onClick={goToPreviousQuestion}
+              disabled={isTransitioning || (currentQuestion === 0 && phase === "screen")}
+            >
+              <ArrowLeft className="h-5 w-5" />
+            </Button>
 
-                {hasGoneBack && (
-                  <Button
-                    variant="outline"
-                    className="rounded-full w-12 h-12 p-0"
-                    onClick={goToNextQuestion}
-                    disabled={isTransitioning || !currentResponse}
-                  >
-                    <ArrowRight className="h-5 w-5" />
-                  </Button>
-                )}
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+            {hasGoneBack && (
+              <Button
+                variant="outline"
+                className="rounded-full w-12 h-12 p-0"
+                onClick={goToNextQuestion}
+                disabled={isTransitioning || !currentResponse}
+              >
+                <ArrowRight className="h-5 w-5" />
+              </Button>
+            )}
+          </div>
+        </div>
       </main>
 
       <footer className="py-4 md:py-6 px-4 md:px-8 border-t">
@@ -313,7 +338,7 @@ export default function AssessmentPage() {
               {/* Progress bar */}
               <div className="relative h-0.5 bg-gray-200 w-full">
                 <motion.div
-                  className="absolute top-0 left-0 h-full bg-blue-primary"
+                  className="absolute top-0 left-0 h-full bg-teal-primary"
                   initial={{ width: 0 }}
                   animate={{ width: `${progressPercentage}%` }}
                   transition={{ duration: 0.5 }}

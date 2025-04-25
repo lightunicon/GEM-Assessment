@@ -7,66 +7,70 @@ import { Button } from "@/components/ui/button"
 import { motion } from "framer-motion"
 
 export default function HeroSection() {
-  const { user, isLoading, redirectToLogin } = useAuth()
+  const { isLoading } = useAuth()
   const router = useRouter()
 
   const handleStartAssessment = () => {
-    if (user) {
-      // User is logged in, redirect directly to assessment
-      router.push("/assessment")
-    } else {
-      // User is not logged in, redirect to login page
-      redirectToLogin()
-    }
+    router.push("/assessment")
   }
 
+  // Replace the background gradient circles with more vibrant ones
+  const backgroundGradients = `
+      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-pink-primary/10 rounded-full blur-3xl -z-10"></div>
+      <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-blue-primary/10 rounded-full blur-3xl -z-10"></div>
+`
+
+  // Replace the heading with a gradient text version
+  const gradientHeading = `
+          <h1 className="font-extrabold text-3xl sm:text-4xl md:text-5xl leading-tight md:leading-[110%] bg-gradient-to-r from-blue-primary via-pink-primary to-purple-light bg-clip-text text-transparent">
+            Discover Your Inner Architecture. Bring harmony to your life by balancing the virtues that define<br /> who you are.
+          </h1>
+`
+
+  // Update the button to use gradient background
+  const gradientButton = `
+            <Button
+              onClick={handleStartAssessment}
+              className="bg-gradient-to-r from-blue-primary to-purple-light hover:opacity-90 text-white font-medium px-8 py-4 rounded-full text-lg shadow-lg shadow-blue-primary/20"
+              disabled={isLoading}
+            >
+              Take the Assessment
+            </Button>
+`
+
+  // Replace the section background
+  const sectionBackground = `section className="mx-auto pt-12 md:pt-[100px] pb-12 md:pb-24 relative px-4 overflow-hidden bg-gradient-to-b from-white to-blue-50/30"`
+
   return (
-    <section className="mx-auto pt-12 md:pt-[100px] pb-12 md:pb-24 relative px-4 overflow-hidden">
+    <section className="mx-auto pt-12 md:pt-[100px] pb-12 md:pb-24 relative px-4 overflow-hidden bg-gradient-to-b from-white to-blue-50/30">
       {/* Background gradient circles */}
       <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-pink-primary/10 rounded-full blur-3xl -z-10"></div>
       <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-blue-primary/10 rounded-full blur-3xl -z-10"></div>
 
       <div className="mx-auto text-center max-w-[908px] w-full relative z-10">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
-          <h1 className="font-extrabold text-3xl sm:text-4xl md:text-5xl lg:text-6xl leading-tight md:leading-[110%] bg-gradient-to-r from-blue-primary via-pink-primary to-purple-light bg-clip-text text-transparent">
-            You Are Born Noble. Discover Your Treasures Within
+          <h1 className="font-extrabold text-3xl sm:text-4xl md:text-5xl leading-tight md:leading-[110%] bg-gradient-to-r from-blue-primary via-pink-primary to-purple-light bg-clip-text text-transparent">
+            Discover Your Inner Architecture. Bring harmony to your life by balancing the virtues that define
+            <br /> who you are.
           </h1>
-          <p className="font-semibold text-lg md:text-2xl mb-8 mx-auto pt-4 md:pt-[25.57px] text-blue-dark">
-            Negative behaviours are signs of imbalanced spiritual qualities. Take the GEM Assessment to reveal your
-            virtues.
+          <p className="font-medium text-lg md:text-xl mb-8 mx-auto pt-4 md:pt-[25px] text-gray-700">
+            The GEM Assessment maps your internal landscape across six core life domains—revealing the hidden patterns
+            behind your behavior, relationships, decisions, and sense of purpose.
           </p>
         </motion.div>
 
-        <div className="relative pt-[15.57px]">
+        <div className="relative pt-[15px]">
           <motion.div
             initial={{ scale: 0.9, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ delay: 0.3, duration: 0.5 }}
           >
-            <div
-              className="absolute top-0 bg-gradient-to-r from-pink-primary to-purple-light text-black font-medium px-6 py-2 z-10 left-1/2 transform -translate-x-1/2 mt-4"
-              style={{
-                width: "280px",
-                height: "84px",
-                opacity: "0.15",
-                borderRadius: "444px",
-                filter: "blur(8px)",
-              }}
-            ></div>
             <Button
               onClick={handleStartAssessment}
-              className="absolute top-0 bg-gradient-to-r from-blue-primary to-purple-light hover:opacity-90 text-white font-medium px-4 md:px-6 py-2 rounded-full z-10 left-1/2 transform -translate-x-1/2 mt-4 shadow-lg shadow-blue-primary/20"
-              style={{
-                width: "280px",
-                height: "54px",
-                borderRadius: "222px",
-                top: "15px",
-              }}
+              className="bg-gradient-to-r from-blue-primary to-purple-light hover:opacity-90 text-white font-medium px-8 py-4 rounded-full text-lg shadow-lg shadow-blue-primary/20"
               disabled={isLoading}
             >
-              <p className="font-semibold text-base md:text-lg text-center">
-                {isLoading ? "Loading..." : "Start Your Free Assessment"}
-              </p>
+              Take the Assessment
             </Button>
           </motion.div>
 

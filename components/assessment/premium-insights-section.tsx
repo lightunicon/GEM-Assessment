@@ -22,7 +22,9 @@ export default function PremiumInsightsSection() {
         <div>
           <h2 className="text-2xl font-bold mb-2">See deeper insight</h2>
           <p className="text-gray-700 max-w-2xl">
-            Your Growth Equilibrium Map reveals how your current habits and mindset are shaping your personal ecosystem. High scores in Relationships, Health, and Learning show strong external integration and self-regulation. Lower scores in Spiritual Practice, Purpose, and Service suggest gaps in internal coherence and broader impact.
+            Unlock detailed scores for all 58 virtues across your six life domains. Discover which qualities are your
+            natural strengths and which need conscious development. Get personalized recommendations for balancing your
+            virtues.
           </p>
         </div>
 

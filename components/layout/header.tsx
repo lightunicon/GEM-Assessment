@@ -65,11 +65,9 @@ export default function Header() {
 
         <nav className="hidden md:flex items-center gap-6 font-bold">
           {[
-            { name: "About GEM", href: "#about" },
-            { name: "How It Works", href: "#how-it-works" },
-            { name: "The Science", href: "#science" },
-            { name: "Testimonials", href: "#testimonials" },
-            { name: "Blog", href: "#blog" },
+            { name: "Why GEM", href: "#why-this-matters" },
+            { name: "The Science", href: "#why-this-works" },
+            { name: "The Process", href: "#what-you-get" },
           ].map((item, i) => (
             <motion.div key={item.href} custom={i} initial="hidden" animate="visible" variants={navItemVariants}>
               <Link
@@ -102,9 +100,9 @@ export default function Header() {
                 </Button>
               </div>
             ) : (
-              <Link href="/signup" className="ml-2">
-                <Button className="bg-gradient-to-r from-blue-primary to-purple-light hover:opacity-90 text-white shadow-md shadow-blue-primary/20">
-                  Sign Up
+              <Link href="/assessment" className="ml-2">
+                <Button className="bg-gradient-to-r from-blue-primary to-purple-light hover:opacity-90 text-white shadow-md shadow-blue-primary/20 rounded-full">
+                  Start Now
                 </Button>
               </Link>
             )}
@@ -127,54 +125,34 @@ export default function Header() {
         >
           <nav className="flex flex-col space-y-4">
             <Link
-              href="#about"
+              href="#why-this-matters"
               className="text-black hover:text-purple-dark transition text-sm font-bold"
               onClick={(e) => {
-                handleScrollToHash(e, "#about")
+                handleScrollToHash(e, "#why-this-matters")
                 setIsMenuOpen(false)
               }}
             >
-              About GEM
+              Why GEM
             </Link>
             <Link
-              href="#how-it-works"
+              href="#why-this-works"
               className="text-black hover:text-purple-dark transition text-sm font-bold"
               onClick={(e) => {
-                handleScrollToHash(e, "#how-it-works")
-                setIsMenuOpen(false)
-              }}
-            >
-              How It Works
-            </Link>
-            <Link
-              href="#science"
-              className="text-black hover:text-purple-dark transition text-sm font-bold"
-              onClick={(e) => {
-                handleScrollToHash(e, "#science")
+                handleScrollToHash(e, "#why-this-works")
                 setIsMenuOpen(false)
               }}
             >
               The Science
             </Link>
             <Link
-              href="#testimonials"
+              href="#what-you-get"
               className="text-black hover:text-purple-dark transition text-sm font-bold"
               onClick={(e) => {
-                handleScrollToHash(e, "#testimonials")
+                handleScrollToHash(e, "#what-you-get")
                 setIsMenuOpen(false)
               }}
             >
-              Testimonials
-            </Link>
-            <Link
-              href="#blog"
-              className="text-black hover:text-purple-dark transition text-sm font-bold"
-              onClick={(e) => {
-                handleScrollToHash(e, "#blog")
-                setIsMenuOpen(false)
-              }}
-            >
-              Blog
+              The Process
             </Link>
 
             {user ? (

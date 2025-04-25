@@ -8,8 +8,11 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { FacebookIcon, InstagramIcon, LinkedinIcon, ArrowRightIcon } from "lucide-react"
 import { motion } from "framer-motion"
+import { useScrollToHash } from "@/hooks/use-scroll-to-hash"
 
 export default function Footer() {
+  const { handleScrollToHash } = useScrollToHash()
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
   }
@@ -69,47 +72,32 @@ export default function Footer() {
             <ul className="space-y-3">
               <li>
                 <Link
-                  href="#about"
+                  href="#why-this-matters"
                   className="text-gray-300 hover:text-white text-sm transition-colors flex items-center"
+                  onClick={(e) => handleScrollToHash(e, "#why-this-matters")}
                 >
                   <span className="w-1.5 h-1.5 bg-blue-primary rounded-full mr-2"></span>
-                  About
+                  Why GEM
                 </Link>
               </li>
               <li>
                 <Link
-                  href="#how-it-works"
+                  href="#why-this-works"
                   className="text-gray-300 hover:text-white text-sm transition-colors flex items-center"
+                  onClick={(e) => handleScrollToHash(e, "#why-this-works")}
                 >
                   <span className="w-1.5 h-1.5 bg-pink-primary rounded-full mr-2"></span>
-                  How It Works
+                  The Science
                 </Link>
               </li>
               <li>
                 <Link
-                  href="#science"
+                  href="#what-you-get"
                   className="text-gray-300 hover:text-white text-sm transition-colors flex items-center"
+                  onClick={(e) => handleScrollToHash(e, "#what-you-get")}
                 >
                   <span className="w-1.5 h-1.5 bg-purple-light rounded-full mr-2"></span>
-                  Science
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="#blog"
-                  className="text-gray-300 hover:text-white text-sm transition-colors flex items-center"
-                >
-                  <span className="w-1.5 h-1.5 bg-teal-primary rounded-full mr-2"></span>
-                  Blog
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="#contact"
-                  className="text-gray-300 hover:text-white text-sm transition-colors flex items-center"
-                >
-                  <span className="w-1.5 h-1.5 bg-blue-primary rounded-full mr-2"></span>
-                  Contact
+                  The Process
                 </Link>
               </li>
             </ul>

@@ -9,37 +9,59 @@ import { createAssessmentResult } from "@/utils/assessment-utils"
 import { DOMAINS, DOMAIN_COLORS } from "@/data/questions"
 import { motion } from "framer-motion"
 import { ArrowLeft } from "lucide-react"
-import { useAuth } from "@/contexts/auth-context"
-import { toast } from "sonner"
 import DomainCard from "@/components/assessment/domain-card"
-import DomainCircleVisualization from "@/components/assessment/domain-circle-visualization"
+import WellnessGauge from "@/components/assessment/wellness-gauge"
 import PremiumInsightsSection from "@/components/assessment/premium-insights-section"
+
+// Key for storing responses in localStorage
+const STORAGE_KEY = "gem_assessment_responses"
 
 export default function ResultsPage() {
   const [result, setResult] = useState<AssessmentResult | null>(null)
   const [isPremium, setIsPremium] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
-  const { user, isLoading: authLoading, redirectToLogin } = useAuth()
-  const [userName, setUserName] = useState("")
+  const [userName, setUserName] = useState("Guest")
+
+  useEffect(() => {
+    // Try to get user info from localStorage
+    try {
+      const userInfo = localStorage.getItem("gem_user_info")
+      if (userInfo) {
+        const { name } = JSON.parse(userInfo)
+        if (name) {
+          setUserName(name)
+          return
+        }
+      }
+    } catch (error) {
+      console.error("Error loading user info:", error)
+    }
+
+    // Fallback to default name
+    setUserName("Guest")
+  }, [])
 
   useEffect(() => {
     try {
       // Load responses from localStorage
-      const savedResponses = localStorage.getItem("assessmentResponses")
+      const savedResponses = localStorage.getItem(STORAGE_KEY)
 
       if (savedResponses) {
         const responses = JSON.parse(savedResponses) as UserResponse[]
         const assessmentResult = createAssessmentResult(responses)
         setResult(assessmentResult)
+
+        // Also store the calculated result in localStorage for other pages to use
+        localStorage.setItem("gem_assessment_result", JSON.stringify(assessmentResult))
       } else {
         // If no responses found, create a default result with sample data
         const defaultDomainScores: DomainScore[] = [
-          { domain: "Growth & Learning", score: 5.0, color: "#3d93d4" },
-          { domain: "Health & Wellbeing", score: 6.0, color: "#3ac1bf" },
-          { domain: "Human Connection", score: 6.0, color: "#b64ff6" },
-          { domain: "Service & Contribution", score: 1.0, color: "#e958bb" },
-          { domain: "Purpose & Meaning", score: 2.0, color: "#f27364" },
           { domain: "Spiritual Practice", score: 1.0, color: "#eac305" },
+          { domain: "Purpose & Meaning", score: 2.0, color: "#f27364" },
+          { domain: "Service & Contribution", score: 1.0, color: "#e958bb" },
+          { domain: "Human Connection", score: 6.0, color: "#b64ff6" },
+          { domain: "Health & Wellbeing", score: 6.0, color: "#3ac1bf" },
+          { domain: "Growth & Learning", score: 5.0, color: "#3d93d4" },
         ]
 
         // Create sample virtue scores
@@ -77,6 +99,9 @@ export default function ResultsPage() {
         }
 
         setResult(result)
+
+        // Store the default result in localStorage
+        localStorage.setItem("gem_assessment_result", JSON.stringify(result))
       }
     } catch (error) {
       console.error("Error loading assessment results:", error)
@@ -100,34 +125,20 @@ export default function ResultsPage() {
       }
 
       setResult(result)
+
+      // Store the fallback result in localStorage
+      localStorage.setItem("gem_assessment_result", JSON.stringify(result))
     } finally {
       setIsLoading(false)
     }
   }, [])
-
-  useEffect(() => {
-    if (!authLoading) {
-      if (!user) {
-        toast.error("Please log in to view your results")
-        redirectToLogin()
-      } else {
-        // Set user name from Supabase user metadata if available
-        if (user.user_metadata?.first_name) {
-          setUserName(user.user_metadata.first_name)
-        } else {
-          // Fallback to email or id
-          setUserName(user.email?.split("@")[0] || "User")
-        }
-      }
-    }
-  }, [user, authLoading, redirectToLogin, toast])
 
   // Calculate average score
   const averageScore = result?.domainScores
     ? result.domainScores.reduce((sum, domain) => sum + domain.score, 0) / result.domainScores.length
     : 0
 
-  if (isLoading || authLoading) {
+  if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-white">
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col items-center">
@@ -144,7 +155,7 @@ export default function ResultsPage() {
   if (!result || !result.domainScores || !Array.isArray(result.domainScores)) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-white">
-        <div className="text-center p-8 bg-white rounded-xl shadow-lg">
+        <div className="text-center p-8 bg-white rounded-xl">
           <div className="w-16 h-16 mx-auto mb-4 bg-red-100 rounded-full flex items-center justify-center">
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -221,12 +232,7 @@ export default function ResultsPage() {
 
           {/* Right column - Circular visualization */}
           <div className="flex justify-center items-center">
-            <DomainCircleVisualization
-              domainScores={result.domainScores}
-              size={350}
-              strokeWidth={15}
-              showGrade={true}
-            />
+            <WellnessGauge domainScores={result.domainScores} />
           </div>
         </div>
 

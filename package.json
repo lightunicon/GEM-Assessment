@@ -62,7 +62,7 @@
     "@emotion/is-prop-valid": "latest",
     "@supabase/auth-helpers-nextjs": "latest",
     "framer-motion": "latest",
-    "canvas-confetti": "latest"
+    "swiper": "latest"
   },
   "devDependencies": {
     "@types/node": "^22",

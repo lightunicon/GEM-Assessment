@@ -4,7 +4,6 @@ import { motion } from "framer-motion"
 import { ChevronRight } from "lucide-react"
 import Link from "next/link"
 import type { DomainScore } from "@/types/assessment"
-import { DOMAIN_DESCRIPTIONS } from "@/data/questions"
 
 // Update the domain icons to match the new domain names
 
@@ -114,9 +113,22 @@ const domainColors = {
 }
 
 // Domain text descriptions
-// Remove the local domainDescriptions object that was defined in the component
-// (Remove the entire domainDescriptions object that starts with:
-// const domainDescriptions = { ... })
+const DOMAIN_DESCRIPTIONS = {
+  "Spiritual Practice":
+    "Low engagement in spiritual or reflective practices may result in reduced inner stability, lower emotional regulation, and a disconnection from deeper meaning or values.",
+  "Purpose & Meaning":
+    "A low score here can lead to feeling adrift, unmotivated, or chronically stressed, even if other areas of life seem successful. Purpose is a key predictor of longevity and psychological resilience.",
+  "Service & Contribution":
+    "Low involvement in service often correlates with higher self-focus and can undermine meaning and belonging. It may also reduce resilience during life transitions.",
+  "Human Connection":
+    "Low engagement in spiritual or reflective practices may result in reduced inner stability, lower emotional regulation, and a disconnection from deeper meaning or values.",
+  "Relationships & Community":
+    "Low engagement in spiritual or reflective practices may result in reduced inner stability, lower emotional regulation, and a disconnection from deeper meaning or values.",
+  "Health & Wellbeing":
+    "A low score here can lead to feeling adrift, unmotivated, or chronically stressed, even if other areas of life seem successful. Purpose is a key predictor of longevity and psychological resilience.",
+  "Growth & Learning":
+    "Low involvement in service often correlates with higher self-focus and can undermine meaning and belonging. It may also reduce resilience during life transitions.",
+}
 
 interface DomainCardProps {
   domain: DomainScore
@@ -145,7 +157,7 @@ export default function DomainCard({ domain, index }: DomainCardProps) {
     }
   }
 
-  // Update the getDescription function to use only the imported DOMAIN_DESCRIPTIONS
+  // Get the domain description
   const getDescription = () => {
     return DOMAIN_DESCRIPTIONS[domain.domain]
   }
