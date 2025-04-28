@@ -18,7 +18,7 @@ export default function Home() {
   return (
     <SiteLayout>
       <motion.div
-        className="max-w-[1920px] mx-auto"
+        className="max-w-[1920px] mx-auto bg-[#8fdfda]"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.5 }}

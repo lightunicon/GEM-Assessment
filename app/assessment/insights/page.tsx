@@ -11,6 +11,9 @@ import { motion } from "framer-motion"
 import type { VirtueScore, AssessmentResult } from "@/types/assessment"
 import { Input } from "@/components/ui/input"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { jsPDF } from "jspdf"
+import "jspdf-autotable"
+import { toast } from "sonner"
 
 // Define all domains
 const DOMAINS = [
@@ -29,6 +32,8 @@ export default function InsightsPage() {
   const [searchQuery, setSearchQuery] = useState("")
   const [activeTab, setActiveTab] = useState("all")
   const [userName, setUserName] = useState("Guest")
+  const [domainScores, setDomainScores] = useState<any[]>([])
+  const [isGeneratingPDF, setIsGeneratingPDF] = useState(false)
 
   useEffect(() => {
     // Try to get user info from localStorage
@@ -59,6 +64,12 @@ export default function InsightsPage() {
         if (result.virtueScores && Array.isArray(result.virtueScores)) {
           setVirtueScores(result.virtueScores)
           setFilteredScores(result.virtueScores)
+
+          // Also store domain scores for the PDF report
+          if (result.domainScores) {
+            setDomainScores(result.domainScores)
+          }
+
           setIsLoading(false)
           return
         }
@@ -68,6 +79,14 @@ export default function InsightsPage() {
       const scores = generateVirtueScores()
       setVirtueScores(scores)
       setFilteredScores(scores)
+
+      // Generate random domain scores
+      const randomDomainScores = DOMAINS.map((domain) => ({
+        domain,
+        score: Math.round((Math.random() * 9 + 1) * 10) / 10,
+        color: getRandomColor(),
+      }))
+      setDomainScores(randomDomainScores)
     } catch (error) {
       console.error("Error loading virtue scores:", error)
       // Create fallback data if there's an error
@@ -79,6 +98,14 @@ export default function InsightsPage() {
 
       setVirtueScores(fallbackVirtues)
       setFilteredScores(fallbackVirtues)
+
+      // Fallback domain scores
+      const fallbackDomainScores = DOMAINS.map((domain) => ({
+        domain,
+        score: 5.0,
+        color: "#3d93d4",
+      }))
+      setDomainScores(fallbackDomainScores)
     } finally {
       setIsLoading(false)
     }
@@ -245,12 +272,159 @@ export default function InsightsPage() {
     return "#ff03bc" // Pink primary
   }
 
+  // Get random color for domain scores
+  const getRandomColor = () => {
+    const colors = ["#3d93d4", "#3ac1bf", "#b64ff6", "#e958bb", "#f27364", "#eac305"]
+    return colors[Math.floor(Math.random() * colors.length)]
+  }
+
   const handleTabChange = (value: string) => {
     setActiveTab(value)
   }
 
   const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchQuery(e.target.value)
+  }
+
+  // Function to generate and download PDF report
+  const generatePDF = async () => {
+    try {
+      setIsGeneratingPDF(true)
+
+      // Create a new PDF document
+      const doc = new jsPDF({
+        orientation: "portrait",
+        unit: "mm",
+        format: "a4",
+      })
+
+      // Add title
+      doc.setFontSize(24)
+      doc.setTextColor(0, 0, 0)
+      doc.text(`GEM Assessment Report for ${userName}`, 20, 20)
+
+      // Add date
+      doc.setFontSize(12)
+      doc.text(`Generated on: ${new Date().toLocaleDateString()}`, 20, 30)
+
+      // Add description
+      doc.setFontSize(12)
+      doc.text("This report provides a detailed analysis of your virtue scores across six life domains.", 20, 40)
+
+      // Add domain scores section
+      doc.setFontSize(16)
+      doc.text("Domain Scores", 20, 55)
+
+      // Create domain scores table
+      const domainData = domainScores.map((domain) => [domain.domain, domain.score.toFixed(1)])
+
+      // @ts-ignore - jspdf-autotable types are not included
+      doc.autoTable({
+        startY: 60,
+        head: [["Domain", "Score"]],
+        body: domainData,
+        theme: "striped",
+        headStyles: { fillColor: [0, 98, 255] },
+      })
+
+      // Add virtue scores section
+      doc.setFontSize(16)
+      // @ts-ignore - jspdf-autotable types are not included
+      doc.text("Virtue Scores", 20, doc.autoTable.previous.finalY + 15)
+
+      // Group virtues by domain
+      const virtuesByDomain: Record<string, VirtueScore[]> = {}
+      DOMAINS.forEach((domain) => {
+        virtuesByDomain[domain] = virtueScores.filter((virtue) => virtue.domain === domain)
+      })
+
+      let yPosition = doc.autoTable.previous.finalY + 20
+
+      // Create tables for each domain
+      for (const domain of DOMAINS) {
+        const domainVirtues = virtuesByDomain[domain]
+        if (domainVirtues.length > 0) {
+          // Check if we need a new page
+          if (yPosition > 250) {
+            doc.addPage()
+            yPosition = 20
+          }
+
+          doc.setFontSize(14)
+          doc.text(domain, 20, yPosition)
+
+          const virtueData = domainVirtues.map((virtue) => [virtue.name, virtue.score.toFixed(1)])
+
+          // @ts-ignore - jspdf-autotable types are not included
+          doc.autoTable({
+            startY: yPosition + 5,
+            head: [["Virtue", "Score"]],
+            body: virtueData,
+            theme: "grid",
+            headStyles: { fillColor: [255, 3, 188] },
+          })
+
+          // @ts-ignore - jspdf-autotable types are not included
+          yPosition = doc.autoTable.previous.finalY + 15
+        }
+      }
+
+      // Add recommendations section
+      if (yPosition > 230) {
+        doc.addPage()
+        yPosition = 20
+      }
+
+      doc.setFontSize(16)
+      doc.text("Recommendations", 20, yPosition)
+
+      yPosition += 10
+      doc.setFontSize(12)
+
+      // Get top 3 and bottom 3 virtues
+      const topVirtues = [...virtueScores].sort((a, b) => b.score - a.score).slice(0, 3)
+      const bottomVirtues = [...virtueScores].sort((a, b) => a.score - b.score).slice(0, 3)
+
+      doc.text("Your Strengths:", 20, yPosition)
+      yPosition += 7
+
+      topVirtues.forEach((virtue) => {
+        doc.text(`• ${virtue.name} (${virtue.score.toFixed(1)}) - Continue to nurture this virtue.`, 25, yPosition)
+        yPosition += 7
+      })
+
+      yPosition += 5
+      doc.text("Areas for Growth:", 20, yPosition)
+      yPosition += 7
+
+      bottomVirtues.forEach((virtue) => {
+        doc.text(
+          `• ${virtue.name} (${virtue.score.toFixed(1)}) - Consider practices to develop this virtue.`,
+          25,
+          yPosition,
+        )
+        yPosition += 7
+      })
+
+      // Add footer
+      const pageCount = doc.getNumberOfPages()
+      for (let i = 1; i <= pageCount; i++) {
+        doc.setPage(i)
+        doc.setFontSize(10)
+        doc.text(`GEM Assessment - Page ${i} of ${pageCount}`, 20, 290)
+        doc.text("© 2025 My GEM Test. All rights reserved.", 120, 290)
+      }
+
+      // Save the PDF
+      doc.save(`GEM_Assessment_${userName.replace(/\s+/g, "_")}_${new Date().toISOString().split("T")[0]}.pdf`)
+
+      toast.success("PDF report generated successfully!")
+    } catch (error) {
+      console.error("Error generating PDF:", error)
+      toast.error("Failed to generate PDF report. Please try again.")
+    } finally {
+      setIsGeneratingPDF(false)
+    }
   }
 
   if (isLoading) {
@@ -305,9 +479,14 @@ export default function InsightsPage() {
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={18} />
               <Input placeholder="Search virtues..." className="pl-10" value={searchQuery} onChange={handleSearch} />
             </div>
-            <Button variant="outline" className="flex items-center gap-2" onClick={() => window.print()}>
+            <Button
+              variant="outline"
+              className="flex items-center gap-2"
+              onClick={() => generatePDF()}
+              disabled={isGeneratingPDF}
+            >
               <Download size={18} />
-              <span>Download Report</span>
+              <span>{isGeneratingPDF ? "Generating..." : "Download Report"}</span>
             </Button>
           </div>
 
@@ -373,7 +552,20 @@ export default function InsightsPage() {
             maintain balance in those that are strong.
           </p>
           <div className="mt-8 text-center">
-            <Button className="bg-blue-primary hover:bg-blue-primary/90">Download My Full Report</Button>
+            <Button
+              className="bg-blue-primary hover:bg-blue-primary/90"
+              onClick={generatePDF}
+              disabled={isGeneratingPDF}
+            >
+              {isGeneratingPDF ? (
+                <span className="flex items-center">
+                  <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></span>
+                  Generating PDF...
+                </span>
+              ) : (
+                "Download My Full Report"
+              )}
+            </Button>
           </div>
         </div>
       </main>

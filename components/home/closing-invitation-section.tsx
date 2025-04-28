@@ -4,6 +4,7 @@ import { useAuth } from "@/contexts/auth-context"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { motion } from "framer-motion"
+import Image from "next/image"
 
 export default function ClosingInvitationSection() {
   const { isLoading } = useAuth()
@@ -14,55 +15,53 @@ export default function ClosingInvitationSection() {
   }
 
   return (
-    <section className="py-16 md:py-24 bg-gradient-to-b from-white to-blue-50/30">
+    <section className="py-16 md:py-24 bg-[#8fdfda]">
       <div className="container mx-auto px-4">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8 }}
-          className="text-center max-w-3xl mx-auto"
-        >
-          <motion.h2
-            initial={{ opacity: 0, y: -20 }}
+        <div className="flex flex-col items-center text-center max-w-5xl mx-auto">
+          {/* Heading and text content */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="text-3xl md:text-5xl font-bold mb-8 bg-gradient-to-r from-pink-primary to-purple-light bg-clip-text text-transparent"
+            transition={{ duration: 0.8 }}
+            className="mb-12"
           >
-            Closing Invitation
-          </motion.h2>
+            <h2 className="text-3xl md:text-5xl font-bold mb-8 text-black">A New Standard For Self-Understanding</h2>
+            <p className="text-xl md:text-2xl mb-4 max-w-4xl mx-auto text-black">
+              Lasting change starts with clarity. GEM gives you a real map of how your inner strengths shape your outer
+              life.
+            </p>
+            <p className="text-xl md:text-2xl mb-12 max-w-4xl mx-auto">
+              Take the next step toward conscious, balanced growth.
+            </p>
 
-          <motion.p
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="text-xl md:text-2xl font-medium mb-6"
-          >
-            You are not broken. You are experiencing imbalances.
-          </motion.p>
-
-          <motion.p
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.4 }}
-            className="text-xl md:text-2xl font-medium mb-12"
-          >
-            The GEM Assessment gives you the clarity to grow, align, and act—from the inside out.
-          </motion.p>
-
-          <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
             <Button
               onClick={handleStartAssessment}
-              className="bg-gradient-to-r from-blue-primary to-purple-light hover:opacity-90 text-white font-medium px-8 py-4 rounded-full text-lg shadow-lg shadow-blue-primary/20"
+              className="bg-white hover:bg-gray-100 text-black font-medium px-8 py-4 rounded-full text-lg h-auto"
               disabled={isLoading}
             >
-              Take the Assessment
+              Start Your Free Assessment
             </Button>
           </motion.div>
-        </motion.div>
+
+          {/* Image */}
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8, delay: 0.2 }}
+            className="w-full max-w-3xl mx-auto"
+          >
+            <Image
+              src="/images/diverse-trio.png"
+              alt="Three diverse people holding a circular object"
+              width={1000}
+              height={700}
+              className="w-full h-auto"
+              priority
+            />
+          </motion.div>
+        </div>
       </div>
     </section>
   )

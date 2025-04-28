@@ -1,71 +1,64 @@
 "use client"
 
 import { motion } from "framer-motion"
+import Image from "next/image"
 
 export default function WhatYouGetSection() {
-  const benefits = [
-    {
-      text: "A dynamic visual report",
-      color: "from-blue-100 to-blue-200",
-      textColor: "text-blue-primary",
-    },
-    {
-      text: "Breakdowns per life domain",
-      color: "from-teal-100 to-teal-200",
-      textColor: "text-teal-primary",
-    },
-    {
-      text: "Blind spots identified",
-      color: "from-purple-100 to-purple-200",
-      textColor: "text-purple-light",
-    },
-    {
-      text: "Suggested practices & experiments",
-      color: "from-pink-100 to-pink-200",
-      textColor: "text-pink-primary",
-    },
-    {
-      text: "A custom Growth Map",
-      color: "from-amber-100 to-amber-200",
-      textColor: "text-amber-600",
-    },
-    {
-      text: "Insights rooted in your strengths",
-      color: "from-indigo-100 to-indigo-200",
-      textColor: "text-indigo-600",
-    },
-  ]
-
   return (
-    <section id="what-you-get" className="py-16 md:py-24 bg-gradient-to-b from-blue-50/30 to-white">
+    <section id="what-you-get" className="py-16 md:py-24 bg-[#8fdfda] overflow-hidden">
       <div className="container mx-auto px-4">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="text-center max-w-5xl mx-auto mb-12"
-        >
-          <h2 className="text-3xl md:text-5xl font-bold mb-8 bg-gradient-to-r from-blue-primary to-teal-primary bg-clip-text text-transparent">
-            What you get
-          </h2>
-          <p className="text-xl font-medium">After completing GEM, you'll receive the following</p>
-        </motion.div>
+        <div className="flex flex-col md:flex-row items-center gap-8 md:gap-16">
+          {/* Left side - Image */}
+          <motion.div
+            className="w-full md:w-3/5"
+            initial={{ opacity: 0, x: -50 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8 }}
+          >
+            <Image
+              src="/images/diverse-group.png"
+              alt="Diverse group of people holding a circular object"
+              width={800}
+              height={600}
+              className="w-full h-auto"
+              priority
+            />
+          </motion.div>
 
-        <div className="grid grid-cols-2 md:grid-cols-6 gap-6 max-w-5xl mx-auto">
-          {benefits.map((benefit, index) => (
-            <motion.div
-              key={benefit.text}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: index * 0.1 }}
-              whileHover={{ scale: 1.05, transition: { duration: 0.2 } }}
-              className={`bg-gradient-to-br ${benefit.color} p-6 rounded-lg flex items-center justify-center aspect-square shadow-md transition-all duration-300`}
-            >
-              <p className={`text-center font-medium ${benefit.textColor}`}>{benefit.text}</p>
-            </motion.div>
-          ))}
+          {/* Right side - Content */}
+          <motion.div
+            className="w-full md:w-2/5"
+            initial={{ opacity: 0, x: 50 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8, delay: 0.2 }}
+          >
+            <h2 className="text-3xl md:text-5xl font-bold mb-6 text-black">What You Get</h2>
+            <p className="text-xl font-medium mb-8">After completing GEM, you'll receive the following:</p>
+
+            <ul>
+              {[
+                "A dynamic visual report",
+                "Breakdowns per life domain",
+                "Blind spots identified",
+                "Suggested practices & experiments",
+                "Insights rooted in your strengths",
+              ].map((item, index) => (
+                <motion.li
+                  key={index}
+                  className="flex items-start"
+                  initial={{ opacity: 0, x: 20 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.5, delay: 0.3 + index * 0.1 }}
+                >
+                  <span className="text-2xl font-bold mr-3">•</span>
+                  <span className="text-lg text-black">{item}</span>
+                </motion.li>
+              ))}
+            </ul>
+          </motion.div>
         </div>
       </div>
     </section>

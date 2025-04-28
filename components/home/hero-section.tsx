@@ -31,7 +31,7 @@ export default function HeroSection() {
   const gradientButton = `
             <Button
               onClick={handleStartAssessment}
-              className="bg-gradient-to-r from-blue-primary to-purple-light hover:opacity-90 text-white font-medium px-8 py-4 rounded-full text-lg shadow-lg shadow-blue-primary/20"
+              className="text-white font-medium px-8 py-4 rounded-full text-lg shadow-lg"
               disabled={isLoading}
             >
               Take the Assessment
@@ -42,20 +42,19 @@ export default function HeroSection() {
   const sectionBackground = `section className="mx-auto pt-12 md:pt-[100px] pb-12 md:pb-24 relative px-4 overflow-hidden bg-gradient-to-b from-white to-blue-50/30"`
 
   return (
-    <section className="mx-auto pt-12 md:pt-[100px] pb-12 md:pb-24 relative px-4 overflow-hidden bg-gradient-to-b from-white to-blue-50/30">
+    <section className="mx-auto pt-12 md:pt-[100px] pb-12 md:pb-24 relative px-4 overflow-hidden bg-[#8fdfda]">
       {/* Background gradient circles */}
       <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-pink-primary/10 rounded-full blur-3xl -z-10"></div>
       <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-blue-primary/10 rounded-full blur-3xl -z-10"></div>
 
       <div className="mx-auto text-center max-w-[908px] w-full relative z-10">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
-          <h1 className="font-extrabold text-3xl sm:text-4xl md:text-5xl leading-tight md:leading-[110%] bg-gradient-to-r from-blue-primary via-pink-primary to-purple-light bg-clip-text text-transparent">
-            Discover Your Inner Architecture. Bring harmony to your life by balancing the virtues that define
-            <br /> who you are.
+          <h1 className="font-extrabold text-3xl sm:text-4xl md:text-5xl leading-tight md:leading-[110%] text-black">
+            Discover Your Inner Architecture, By Balancing The Virtues That Define Who You Are.
           </h1>
-          <p className="font-medium text-lg md:text-xl mb-8 mx-auto pt-4 md:pt-[25px] text-gray-700">
-            The GEM Assessment maps your internal landscape across six core life domains—revealing the hidden patterns
-            behind your behavior, relationships, decisions, and sense of purpose.
+          <p className="font-medium text-lg md:text-xl mb-8 mx-auto pt-4 md:pt-[25px] text-black">
+            The GEM Assessment maps your internal landscape, revealing the hidden patterns behind your behaviour,
+            relationships, decisions, and sense of purpose.
           </p>
         </motion.div>
 
@@ -67,10 +66,10 @@ export default function HeroSection() {
           >
             <Button
               onClick={handleStartAssessment}
-              className="bg-gradient-to-r from-blue-primary to-purple-light hover:opacity-90 text-white font-medium px-8 py-4 rounded-full text-lg shadow-lg shadow-blue-primary/20"
+              className="bg-white text-black font-medium px-8 py-4 rounded-full text-lg shadow-lg shadow-white-primary/20 hover:bg-gray-100"
               disabled={isLoading}
             >
-              Take the Assessment
+              Start Your Free Assessment
             </Button>
           </motion.div>
 

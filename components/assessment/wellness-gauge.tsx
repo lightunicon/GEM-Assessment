@@ -57,7 +57,7 @@ export default function WellnessGauge({ domainScores }: WellnessGaugeProps) {
               const strokeDasharray = `${circumference * valuePercentage} ${circumference * (1 - valuePercentage)}`
               const backCirclePercentage = 3.75 / maxValue
               const backCircleDasharray = `${circumference * backCirclePercentage} ${circumference * (1 - backCirclePercentage)}`
-              const inCirclePercentage = 3.75/ 6.7
+              const inCirclePercentage = values[category as keyof typeof values] * 0.75 / maxValue
               const inCircleDasharray = `${circumference * inCirclePercentage} ${circumference * (1 - inCirclePercentage)}`
 
               return (

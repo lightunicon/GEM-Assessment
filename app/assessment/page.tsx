@@ -279,11 +279,11 @@ export default function AssessmentPage() {
 
                       {/* Labels */}
                       <div className="flex justify-between mt-2 text-sm text-gray-600">
-                        <span className="text-center w-20 -ml-5">Not True</span>
-                        <span className="text-center w-24">Sometimes True</span>
-                        <span className="text-center w-16">Neutral</span>
+                        <span className="text-center w-20 -ml-3">Not True</span>
+                        <span className="text-center w-20">Sometimes True</span>
+                        <span className="text-center w-20">Neutral</span>
                         <span className="text-center w-20">Mostly True</span>
-                        <span className="text-center w-20 -mr-5">Always True</span>
+                        <span className="text-center w-20 -mr-3">Always True</span>
                       </div>
                     </div>
                   </div>
