@@ -5,7 +5,7 @@ import { motion } from "framer-motion"
 
 export default function DecorativeBlob() {
   return (
-    <div className="absolute pointer-events-none" style={{width: "501px", height: "70px" top: "4705px" rotate: "180deg"}}>
+    <div className="absolute pointer-events-none" style={{width: "501px", height: "70px", top: "4705px", rotate: "180deg"}}>
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1.2 }}>
         <Image
           src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-99kK9RluTlZkdDRyuMI0apAEZUG7Ej.png"
