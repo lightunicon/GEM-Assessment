@@ -53,7 +53,7 @@ export default function ClosingInvitationSection() {
             className="w-full max-w-3xl mx-auto"
           >
             <Image
-              src="/images/diverse-trio.png"
+              src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-Cl6WfQHGzpEiURcuHbxbQs3SjPBirj.png"
               alt="Three diverse people holding a circular object"
               width={1000}
               height={700}

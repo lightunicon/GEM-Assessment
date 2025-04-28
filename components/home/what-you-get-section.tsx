@@ -5,8 +5,21 @@ import Image from "next/image"
 
 export default function WhatYouGetSection() {
   return (
-    <section id="what-you-get" className="py-16 md:py-24 bg-[#8fdfda] overflow-hidden">
-      <div className="container mx-auto px-4">
+    <section id="what-you-get" className="py-16 md:py-24 bg-[#8fdfda] overflow-visible relative">
+      <div
+        className="absolute z-10"
+        style={{ width: "501px", height: "70px", top: "-200px", right: 0, zIndex: 0, pointerEvents: "none" }}
+      >
+        <Image
+          src="/images/abstract-blob.png"
+          alt="Abstract colorful shapes"
+          width={501}
+          height={70}
+          className="w-full h-auto"
+          priority
+        />
+      </div>
+      <div className="container mx-auto px-4 relative">
         <div className="flex flex-col md:flex-row items-center gap-8 md:gap-16">
           {/* Left side - Image */}
           <motion.div
@@ -17,7 +30,7 @@ export default function WhatYouGetSection() {
             transition={{ duration: 0.8 }}
           >
             <Image
-              src="/images/diverse-group.png"
+              src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-eUYdhcJnKYaJWD2j356aM5Z56X5IzD.png"
               alt="Diverse group of people holding a circular object"
               width={800}
               height={600}

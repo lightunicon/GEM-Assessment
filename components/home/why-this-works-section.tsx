@@ -89,7 +89,7 @@ export default function WhyThisWorksSection() {
             transition={{ duration: 0.8, delay: 0.2 }}
           >
             <Image
-              src="/images/abstract-shape-with-circles.png"
+              src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-IfCw9QNTwuuyIPNno0gVjVbT2zI99E.png"
               alt="Decorative shape"
               width={300}
               height={150}
