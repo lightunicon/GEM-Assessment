@@ -10,22 +10,16 @@ interface VirtueProgressBarProps {
   index?: number
 }
 
-export default function VirtueProgressBar({
-  name,
-  score,
-  maxScore = 10,
-  delay = 0,
-  index = 0,
-}: VirtueProgressBarProps) {
+export default function VirtueProgressBar({ name, score, maxScore = 5, delay = 0, index = 0 }: VirtueProgressBarProps) {
   // Calculate percentage for the progress bar width
   const percentage = (score / maxScore) * 100
 
   // Determine color based on score
   const getColor = () => {
-    if (score >= 9) return "from-pink-500 to-pink-400"
-    if (score >= 7) return "from-pink-500 to-fuchsia-400"
-    if (score >= 5) return "from-fuchsia-500 to-violet-400"
-    if (score >= 3) return "from-violet-500 to-purple-400"
+    if (score >= 4.5) return "from-pink-500 to-pink-400"
+    if (score >= 3.5) return "from-pink-500 to-fuchsia-400"
+    if (score >= 2.5) return "from-fuchsia-500 to-violet-400"
+    if (score >= 1.5) return "from-violet-500 to-purple-400"
     return "from-purple-500 to-indigo-400"
   }
 

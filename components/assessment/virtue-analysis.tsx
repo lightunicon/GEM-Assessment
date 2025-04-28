@@ -80,11 +80,11 @@ export default function VirtueAnalysis({ virtue, index }: VirtueAnalysisProps) {
 
   // Get recommendations based on score
   const getRecommendations = (score: number) => {
-    if (score >= 8) {
+    if (score >= 4) {
       return "This is one of your strongest virtues. Consider how you can share this strength with others who might benefit from your example."
-    } else if (score >= 6) {
+    } else if (score >= 3) {
       return "This virtue is well-developed. Continue to nurture it through regular practice and reflection."
-    } else if (score >= 4) {
+    } else if (score >= 2) {
       return "This virtue is moderately developed. Look for opportunities to strengthen it in your daily life."
     } else {
       return "This virtue may need more attention. Consider specific practices that could help you develop this quality."
@@ -110,7 +110,7 @@ export default function VirtueAnalysis({ virtue, index }: VirtueAnalysisProps) {
               className="h-full rounded-full"
               style={{ backgroundColor: "#ff03bc" }}
               initial={{ width: 0 }}
-              animate={{ width: `${(virtue.score / 10) * 100}%` }}
+              animate={{ width: `${(virtue.score / 5) * 100}%` }}
               transition={{ duration: 1, delay: 0.2 + index * 0.03 }}
             ></motion.div>
           </div>

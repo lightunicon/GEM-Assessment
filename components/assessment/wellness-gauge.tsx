@@ -17,9 +17,9 @@ export default function WellnessGauge({ domainScores }: WellnessGaugeProps) {
         "Spiritual Practice": 1.0,
         "Purpose & Meaning": 2.0,
         "Service & Contribution": 1.0,
-        "Human Connection": 6.0,
-        "Health & Wellbeing": 6.0,
-        "Growth & Learning": 5.0,
+        "Human Connection": 4.5,
+        "Health & Wellbeing": 4.5,
+        "Growth & Learning": 3.5,
       }
 
   const categories = Object.keys(values)
@@ -57,7 +57,7 @@ export default function WellnessGauge({ domainScores }: WellnessGaugeProps) {
               const strokeDasharray = `${circumference * valuePercentage} ${circumference * (1 - valuePercentage)}`
               const backCirclePercentage = 3.75 / maxValue
               const backCircleDasharray = `${circumference * backCirclePercentage} ${circumference * (1 - backCirclePercentage)}`
-              const inCirclePercentage = values[category as keyof typeof values] * 0.75 / maxValue
+              const inCirclePercentage = (values[category as keyof typeof values] * 0.75) / maxValue
               const inCircleDasharray = `${circumference * inCirclePercentage} ${circumference * (1 - inCirclePercentage)}`
 
               return (

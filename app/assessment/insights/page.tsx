@@ -236,11 +236,12 @@ export default function InsightsPage() {
       Thankfulness: "Spiritual Practice",
     }
 
-    // Generate scores for each virtue (between 1.0 and 10.0)
+    // In the generateVirtueScores function, update to use 0-5 scale
+    // Generate scores for each virtue (between 0.0 and 5.0)
     return virtues
       .map((virtue) => {
-        // Generate a random score with one decimal place
-        const score = Math.round((Math.random() * 9 + 1) * 10) / 10
+        // Generate a random score with one decimal place between 0 and 5
+        const score = Math.round((Math.random() * 4.9 + 0.1) * 10) / 10
         return {
           name: virtue,
           score,
