@@ -7,7 +7,7 @@ export default function WhatYouGetSection() {
   return (
     <section id="what-you-get" className="py-16 md:py-24 bg-[#8fdfda] overflow-visible relative">
       <div
-        className="absolute z-10"
+        className="absolute z-10 hidden md:block"
         style={{ width: "501px", height: "70px", top: "-200px", right: 0, zIndex: 0, pointerEvents: "none" }}
       >
         <Image

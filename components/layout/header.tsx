@@ -46,8 +46,8 @@ export default function Header() {
 
   return (
     <header
-      className={`sticky top-0 backdrop-blur-md py-4 md:py-[24px] px-4 md:px-8 lg:px-[228px] z-50 transition-all duration-300 bg-white ${
-        scrolled ? "shadow-sm" : ""
+      className={`fixed top-0 left-0 right-0 w-full backdrop-blur-md py-4 md:py-[24px] px-4 md:px-8 lg:px-[228px] z-50 transition-all duration-300 bg-white ${
+        scrolled ? "shadow-md" : ""
       }`}
     >
       <div className="mx-auto flex items-center justify-between">
@@ -63,7 +63,7 @@ export default function Header() {
           </Link>
         </motion.div>
 
-        <nav className="hidden md:flex items-center gap-6 font-bold">
+        <nav className="hidden md:flex items-center gap-6 font-bold bg-color:white">
           {[
             { name: "Why GEM", href: "#why-this-matters" },
             { name: "The Science", href: "#why-this-works" },
@@ -109,20 +109,18 @@ export default function Header() {
           </motion.div>
         </nav>
 
-        <Button className="md:hidden bg-blue-primary hover:bg-blue-primary/90 text-white" onClick={toggleMenu}>
-          {isMenuOpen ? <X size={20} /> : <Menu size={20} />}
-        </Button>
+        <button
+          className="md:hidden text-black hover:black transition-colors"
+          onClick={toggleMenu}
+          aria-label={isMenuOpen ? "Close menu" : "Open menu"}
+        >
+          {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
+        </button>
       </div>
 
       {/* Mobile Menu */}
       {isMenuOpen && (
-        <motion.div
-          className="md:hidden absolute top-full left-0 right-0 bg-white shadow-md p-4"
-          initial={{ opacity: 0, height: 0 }}
-          animate={{ opacity: 1, height: "auto" }}
-          exit={{ opacity: 0, height: 0 }}
-          transition={{ duration: 0.3 }}
-        >
+        <div className="md:hidden absolute top-full left-0 right-0 shadow-md p-4 bg-white">
           <nav className="flex flex-col space-y-4">
             <Link
               href="#why-this-matters"
@@ -154,36 +152,8 @@ export default function Header() {
             >
               The Process
             </Link>
-
-            {user ? (
-              <>
-                <div className="py-2 border-t border-gray-100">
-                  <span className="text-sm font-medium">
-                    Signed in as {user.user_metadata?.first_name || user.email?.split("@")[0] || "User"}
-                  </span>
-                </div>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="flex items-center justify-center gap-1 w-full"
-                  onClick={() => {
-                    signOut()
-                    setIsMenuOpen(false)
-                  }}
-                >
-                  <LogOut size={16} />
-                  <span>Logout</span>
-                </Button>
-              </>
-            ) : (
-              <Link href="/signup" className="inline-block" onClick={() => setIsMenuOpen(false)}>
-                <Button type="button" className="bg-blue-primary hover:bg-blue-primary/90 text-white w-full">
-                  Sign Up
-                </Button>
-              </Link>
-            )}
           </nav>
-        </motion.div>
+        </div>
       )}
     </header>
   )

@@ -27,6 +27,18 @@ const nextConfig = {
     parallelServerBuildTraces: true,
     parallelServerCompiles: true,
   },
+  webpack: (config, { isServer }) => {
+    if (!isServer) {
+      config.resolve.fallback = {
+        ...config.resolve.fallback,
+        process: 'process/browser',
+        crypto: 'crypto-browserify',
+        stream: 'stream-browserify',
+        buffer: 'buffer/',
+      };
+    }
+    return config;
+  },
 }
 
 if (userConfig) {

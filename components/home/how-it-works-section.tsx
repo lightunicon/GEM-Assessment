@@ -5,6 +5,17 @@ import { motion, AnimatePresence } from "framer-motion"
 import { cn } from "@/lib/utils"
 import Image from "next/image"
 
+// Add a CSS class to hide the scrollbar while keeping the scrolling functionality
+const scrollbarHideStyles = `
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+`
+
 export default function HowItWorksSection() {
   const [activeTab, setActiveTab] = useState("Spiritual Practice")
 
@@ -149,7 +160,8 @@ export default function HowItWorksSection() {
 
   return (
     <section id="how-it-works" className="py-16 md:py-24 bg-[#8fdfda]">
-    <div className="container mx-auto px-4">
+      <style>{scrollbarHideStyles}</style>
+      <div className="container mx-auto px-4">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -159,14 +171,14 @@ export default function HowItWorksSection() {
         >
           <p className="text-3xl md:text-5xl font-bold mb-8 text-black">The 6 core experiences</p>
         </motion.div>
-    </div>
+      </div>
       <div className="container mx-auto px-4 pt-12">
         <div className="max-w-6xl mx-auto">
-          <div className="flex flex-wrap justify-center border-b">
+          <div className="flex overflow-x-auto no-scrollbar flex-nowrap justify-start md:justify-center border-b border-[#7EB3B1] pb-2 px-4">
             {domains.map((domain) => (
               <div
                 key={domain.name}
-                className="text-center px-4 cursor-pointer"
+                className="text-center px-3 md:px-4 cursor-pointer flex-shrink-0 min-w-[80px]"
                 onClick={() => setActiveTab(domain.name)}
               >
                 <div
@@ -179,8 +191,8 @@ export default function HowItWorksSection() {
                 </div>
                 <div
                   className={cn(
-                    "text-sm font-medium whitespace-nowrap",
-                    activeTab === domain.name ? "text-blue-primary" : "text-black",
+                    "text-sm whitespace-nowrap",
+                    activeTab === domain.name ? "text-black font-bold" : "text-black",
                   )}
                 >
                   {domain.name}
@@ -197,9 +209,9 @@ export default function HowItWorksSection() {
               {activeTab === "Spiritual Practice" ? (
                 <motion.div
                   key="spiritual-practice-detail"
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -20 }}
+                  initial={{ opacity: 0, x: 100 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -100 }}
                   transition={{ duration: 0.5 }}
                   className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center"
                 >
@@ -212,7 +224,7 @@ export default function HowItWorksSection() {
                     </p>
                   </div>
                   <div className="order-1 md:order-2">
-                    <div className="rounded-xl overflow-hidden shadow-xl">
+                    <div className="rounded-xl overflow-hidden">
                       <Image
                         src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-LJ1ebAtjmzyDLxQuVPkHYHXjUQisDs.png"
                         alt="Meditation space with cushions, candles and ritual objects"
@@ -226,9 +238,9 @@ export default function HowItWorksSection() {
               ) : activeTab === "Purpose & Meaning" ? (
                 <motion.div
                   key="purpose-meaning-detail"
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -20 }}
+                  initial={{ opacity: 0, x: 100 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -100 }}
                   transition={{ duration: 0.5 }}
                   className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center"
                 >
@@ -241,7 +253,7 @@ export default function HowItWorksSection() {
                     </p>
                   </div>
                   <div className="order-1 md:order-2">
-                    <div className="rounded-xl overflow-hidden shadow-xl">
+                    <div className="rounded-xl overflow-hidden">
                       <Image
                         src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-2QHFHm99K680wHg049pa91r8J5LLXv.png"
                         alt="Woman with glasses writing in a notebook"
@@ -255,9 +267,9 @@ export default function HowItWorksSection() {
               ) : activeTab === "Service & Contribution" ? (
                 <motion.div
                   key="service-contribution-detail"
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -20 }}
+                  initial={{ opacity: 0, x: 100 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -100 }}
                   transition={{ duration: 0.5 }}
                   className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center"
                 >
@@ -271,7 +283,7 @@ export default function HowItWorksSection() {
                     </p>
                   </div>
                   <div className="order-1 md:order-2">
-                    <div className="rounded-xl overflow-hidden shadow-xl">
+                    <div className="rounded-xl overflow-hidden">
                       <Image
                         src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-nphE61tgdD4RqpbIrhwHEWpXdJzi6U.png"
                         alt="Young man helping elderly man carry water containers across a field"
@@ -285,9 +297,9 @@ export default function HowItWorksSection() {
               ) : activeTab === "Human Connection" ? (
                 <motion.div
                   key="human-connection-detail"
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -20 }}
+                  initial={{ opacity: 0, x: 100 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -100 }}
                   transition={{ duration: 0.5 }}
                   className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center"
                 >
@@ -299,7 +311,7 @@ export default function HowItWorksSection() {
                     </p>
                   </div>
                   <div className="order-1 md:order-2">
-                    <div className="rounded-xl overflow-hidden shadow-xl">
+                    <div className="rounded-xl overflow-hidden">
                       <Image
                         src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-rvrBUaDO8VS2CprioELeaaXeevgCFD.png"
                         alt="Woman with curly hair in a yellow cardigan reaching out to connect with others in a group setting"
@@ -313,9 +325,9 @@ export default function HowItWorksSection() {
               ) : activeTab === "Health & Wellbeing" ? (
                 <motion.div
                   key="health-wellbeing-detail"
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -20 }}
+                  initial={{ opacity: 0, x: 100 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -100 }}
                   transition={{ duration: 0.5 }}
                   className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center"
                 >
@@ -329,7 +341,7 @@ export default function HowItWorksSection() {
                     </p>
                   </div>
                   <div className="order-1 md:order-2">
-                    <div className="rounded-xl overflow-hidden shadow-xl">
+                    <div className="rounded-xl overflow-hidden">
                       <Image
                         src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-hWJ5jqy1OcotCZoSqcWQDTAg2bU6JE.png"
                         alt="Woman enjoying a healthy colorful meal in a bright kitchen"
@@ -343,9 +355,9 @@ export default function HowItWorksSection() {
               ) : activeTab === "Growth & Learning" ? (
                 <motion.div
                   key="growth-learning-detail"
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -20 }}
+                  initial={{ opacity: 0, x: 100 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -100 }}
                   transition={{ duration: 0.5 }}
                   className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center"
                 >
@@ -357,7 +369,7 @@ export default function HowItWorksSection() {
                     </p>
                   </div>
                   <div className="order-1 md:order-2">
-                    <div className="rounded-xl overflow-hidden shadow-xl">
+                    <div className="rounded-xl overflow-hidden">
                       <Image
                         src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-gr9G2YKEeNHFb85Qp6Cv4ZQLrvMx0Z.png"
                         alt="Young woman and older man playing guitars together in a learning session"
@@ -371,9 +383,9 @@ export default function HowItWorksSection() {
               ) : (
                 <motion.div
                   key="domain-description"
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -20 }}
+                  initial={{ opacity: 0, x: 100 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -100 }}
                   transition={{ duration: 0.5 }}
                   className="text-center"
                 >

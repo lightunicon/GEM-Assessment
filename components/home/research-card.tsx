@@ -34,7 +34,7 @@ export default function ResearchCard() {
           >
             <div className="flex flex-col justify-between h-full">
               <div>
-                <h3 className="text-2xl md:text-3xl font-bold mb-6 text-black">Confirmed by Neuroscience</h3>
+                <h3 className="text-2xl md:text-3xl font-bold mb-6 text-black text-center">Confirmed by Neuroscience</h3>
                 <ul className="list-disc pl-6 space-y-4 text-black">
                   <li>Emotional regulation and meaning-making depend on inter-domain coherence (see Siegel, 2012).</li>
                   <li>

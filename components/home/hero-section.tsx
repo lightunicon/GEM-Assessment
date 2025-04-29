@@ -66,7 +66,7 @@ export default function HeroSection() {
           >
             <Button
               onClick={handleStartAssessment}
-              className="bg-white text-black font-medium px-8 py-4 rounded-full text-lg shadow-lg shadow-white-primary/20 hover:bg-gray-100"
+              className="bg-white hover:bg-gray-100 text-black font-medium px-8 py-4 rounded-full text-lg h-auto"
               disabled={isLoading}
             >
               Start Your Free Assessment
@@ -99,7 +99,7 @@ export default function HeroSection() {
                 alt="Blue dots shape"
                 width={315}
                 height={153}
-                className="absolute -bottom-14 z-10 rotate-[-9.08] right-0 md:right-[274px] max-w-[200px] md:max-w-full"
+                className="absolute md:-bottom-14 -bottom-[2rem] z-10 rotate-[-9.08] right-0 md:right-[274px] right-[117px] md:max-w-[200px] max-w-[130px] md:max-w-full"
               />
             </motion.div>
 
@@ -113,7 +113,7 @@ export default function HeroSection() {
                 alt="Pink shape"
                 width={346}
                 height={138}
-                className="absolute -bottom-20 right-5 z-10 rotate-[-167.67] max-w-[200px] md:max-w-full"
+                className="absolute md:-bottom-20 -bottom-10 md:right-5 right-[0.5rem] z-10 rotate-[-167.67] md:max-w-[200px] max-w-[150px] md:max-w-full"
               />
             </motion.div>
           </div>

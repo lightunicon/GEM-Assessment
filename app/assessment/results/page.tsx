@@ -12,6 +12,9 @@ import { ArrowLeft } from "lucide-react"
 import DomainCard from "@/components/assessment/domain-card"
 import WellnessGauge from "@/components/assessment/wellness-gauge"
 import PremiumInsightsSection from "@/components/assessment/premium-insights-section"
+// Import the server actions at the top
+import { saveAssessmentResult, sendResultEmail } from "@/app/actions/assessment-actions"
+import { toast } from "sonner"
 
 // Key for storing responses in localStorage
 const STORAGE_KEY = "gem_assessment_responses"
@@ -21,6 +24,8 @@ export default function ResultsPage() {
   const [isPremium, setIsPremium] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
   const [userName, setUserName] = useState("Guest")
+  // Add a state variable for tracking if results are saved
+  const [resultsSaved, setResultsSaved] = useState(false)
 
   useEffect(() => {
     // Try to get user info from localStorage
@@ -41,7 +46,50 @@ export default function ResultsPage() {
     setUserName("Guest")
   }, [])
 
+  // Add this function inside the component before the return statement
+  const saveResultsToSupabase = async (assessmentResult: AssessmentResult) => {
+    try {
+      // Get user ID from localStorage
+      const userId = localStorage.getItem("gem_user_id")
+      if (!userId) {
+        console.error("User ID not found in localStorage")
+        return
+      }
+
+      // Get user info
+      const userInfoStr = localStorage.getItem("gem_user_info")
+      if (!userInfoStr) {
+        console.error("User info not found in localStorage")
+        return
+      }
+
+      const userInfo = JSON.parse(userInfoStr)
+
+      // Save assessment result to Supabase
+      const saveResult = await saveAssessmentResult(userId, assessmentResult)
+
+      if (!saveResult.success) {
+        throw new Error(saveResult.error || "Failed to save assessment result")
+      }
+
+      // Send email with the result link
+      await sendResultEmail(userInfo.email, userInfo.name, saveResult.resultId)
+
+      // Mark results as saved
+      setResultsSaved(true)
+      toast.success("Your results have been saved and a link has been sent to your email")
+    } catch (error) {
+      console.error("Error saving results:", error)
+      toast.error("There was a problem saving your results")
+    }
+  }
+
+  // Update the useEffect that loads assessment results to also save them to Supabase when they're loaded
+  // Modify the useEffect that sets the result
   useEffect(() => {
+    // Set a flag in localStorage to indicate the assessment has been completed
+    localStorage.setItem("gem_assessment_completed", "true")
+
     try {
       // Load responses from localStorage
       const savedResponses = localStorage.getItem(STORAGE_KEY)
@@ -53,43 +101,48 @@ export default function ResultsPage() {
 
         // Also store the calculated result in localStorage for other pages to use
         localStorage.setItem("gem_assessment_result", JSON.stringify(assessmentResult))
+
+        // Save results to Supabase if not already saved
+        if (!resultsSaved) {
+          saveResultsToSupabase(assessmentResult)
+        }
       } else {
         // If no responses found, create a default result with sample data
         const defaultDomainScores: DomainScore[] = [
           { domain: "Spiritual Practice", score: 1.0, color: "#eac305" },
           { domain: "Purpose & Meaning", score: 2.0, color: "#f27364" },
           { domain: "Service & Contribution", score: 1.0, color: "#e958bb" },
-          { domain: "Human Connection", score: 4.5, color: "#b64ff6" },
-          { domain: "Health & Wellbeing", score: 4.5, color: "#3ac1bf" },
-          { domain: "Growth & Learning", score: 3.5, color: "#3d93d4" },
+          { domain: "Human Connection", score: 3.0, color: "#b64ff6" },
+          { domain: "Health & Wellbeing", score: 3.0, color: "#3ac1bf" },
+          { domain: "Growth & Learning", score: 2.5, color: "#3d93d4" },
         ]
 
         // Create sample virtue scores
         const sampleVirtues: VirtueScore[] = [
-          { name: "Forgiveness", score: 5.0, domain: "Spiritual Practice" },
-          { name: "Caring", score: 5.0, domain: "Human Connection" },
-          { name: "Compassion", score: 4.8, domain: "Service & Contribution" },
-          { name: "Detachment", score: 4.8, domain: "Spiritual Practice" },
-          { name: "Fair-mindedness", score: 4.2, domain: "Human Connection" },
-          { name: "Humility", score: 4.1, domain: "Growth & Learning" },
-          { name: "Honesty", score: 4.0, domain: "Human Connection" },
-          { name: "Intelligence", score: 3.9, domain: "Growth & Learning" },
-          { name: "Joyfulness", score: 3.8, domain: "Health & Wellbeing" },
-          { name: "Patience", score: 3.1, domain: "Human Connection" },
-          { name: "Discipline", score: 3.1, domain: "Health & Wellbeing" },
-          { name: "Courage", score: 2.8, domain: "Growth & Learning" },
-          { name: "Gratitude", score: 2.8, domain: "Spiritual Practice" },
-          { name: "Wisdom", score: 2.8, domain: "Purpose & Meaning" },
-          { name: "Generosity", score: 2.8, domain: "Service & Contribution" },
-          { name: "Mindfulness", score: 2.8, domain: "Spiritual Practice" },
-          { name: "Perseverance", score: 2.0, domain: "Growth & Learning" },
-          { name: "Empathy", score: 2.0, domain: "Human Connection" },
-          { name: "Kindness", score: 2.0, domain: "Service & Contribution" },
-          { name: "Balance", score: 1.8, domain: "Health & Wellbeing" },
-          { name: "Focus", score: 1.6, domain: "Purpose & Meaning" },
-          { name: "Resilience", score: 1.0, domain: "Health & Wellbeing" },
-          { name: "Authenticity", score: 1.0, domain: "Purpose & Meaning" },
-          { name: "Self-care", score: 0.9, domain: "Health & Wellbeing" },
+          { name: "Forgiveness", score: 10.0, domain: "Spiritual Practice" },
+          { name: "Caring", score: 10.0, domain: "Human Connection" },
+          { name: "Compassion", score: 9.6, domain: "Service & Contribution" },
+          { name: "Detachment", score: 9.6, domain: "Spiritual Practice" },
+          { name: "Fair-mindedness", score: 8.3, domain: "Human Connection" },
+          { name: "Humility", score: 8.2, domain: "Growth & Learning" },
+          { name: "Honesty", score: 8.0, domain: "Human Connection" },
+          { name: "Intelligence", score: 7.9, domain: "Growth & Learning" },
+          { name: "Joyfulness", score: 7.7, domain: "Health & Wellbeing" },
+          { name: "Patience", score: 6.2, domain: "Human Connection" },
+          { name: "Discipline", score: 6.2, domain: "Health & Wellbeing" },
+          { name: "Courage", score: 5.6, domain: "Growth & Learning" },
+          { name: "Gratitude", score: 5.6, domain: "Spiritual Practice" },
+          { name: "Wisdom", score: 5.6, domain: "Purpose & Meaning" },
+          { name: "Generosity", score: 5.6, domain: "Service & Contribution" },
+          { name: "Mindfulness", score: 5.6, domain: "Spiritual Practice" },
+          { name: "Perseverance", score: 4.1, domain: "Growth & Learning" },
+          { name: "Empathy", score: 4.1, domain: "Human Connection" },
+          { name: "Kindness", score: 4.1, domain: "Service & Contribution" },
+          { name: "Balance", score: 3.7, domain: "Health & Wellbeing" },
+          { name: "Focus", score: 3.2, domain: "Purpose & Meaning" },
+          { name: "Resilience", score: 2.1, domain: "Health & Wellbeing" },
+          { name: "Authenticity", score: 2.0, domain: "Purpose & Meaning" },
+          { name: "Self-care", score: 1.8, domain: "Health & Wellbeing" },
         ]
 
         const result = {
@@ -102,6 +155,11 @@ export default function ResultsPage() {
 
         // Store the default result in localStorage
         localStorage.setItem("gem_assessment_result", JSON.stringify(result))
+
+        // Save the default result to Supabase
+        if (!resultsSaved) {
+          saveResultsToSupabase(result)
+        }
       }
     } catch (error) {
       console.error("Error loading assessment results:", error)
@@ -131,7 +189,7 @@ export default function ResultsPage() {
     } finally {
       setIsLoading(false)
     }
-  }, [])
+  }, [resultsSaved]) // Add resultsSaved as a dependency
 
   // Calculate average score
   const averageScore = result?.domainScores
@@ -209,7 +267,7 @@ export default function ResultsPage() {
           {/* Left column - Main summary */}
           <div>
             <h1 className="text-3xl font-bold mb-2">
-              {userName}, Your Average GEM Score is {averageScore.toFixed(1)}
+              {userName}, Your Overall score is {averageScore.toFixed(1)}
             </h1>
             <p className="text-gray-700 mb-8">
               Your Growth Equilibrium Map reveals how your current habits and mindset are shaping your personal
@@ -238,9 +296,12 @@ export default function ResultsPage() {
 
         {/* Domain cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
-          {result.domainScores.map((domain, index) => (
-            <DomainCard key={domain.domain} domain={domain} index={index} />
-          ))}
+          {result.domainScores
+            .slice() // Create a copy to avoid mutating the original array
+            .reverse() // Reverse the order to start with "Spiritual Practice" and end with "Growth & Learning"
+            .map((domain, index) => (
+              <DomainCard key={domain.domain} domain={domain} index={index} />
+            ))}
         </div>
 
         {/* Premium upgrade section */}

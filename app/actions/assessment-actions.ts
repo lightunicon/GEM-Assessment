@@ -1,0 +1,103 @@
+"use server"
+
+import { createServerActionClient } from "@supabase/auth-helpers-nextjs"
+import { cookies } from "next/headers"
+import { randomUUID } from "crypto"
+import sgMail from "@sendgrid/mail"
+import type { AssessmentResult } from "@/types/assessment"
+
+// Define the user info type
+type UserInfo = {
+  name: string
+  email: string
+}
+
+// Configure SendGrid
+sgMail.setApiKey(process.env.SENDGRID_API_KEY || "")
+
+export async function saveUserInfo(userInfo: UserInfo) {
+  try {
+    const supabase = createServerActionClient({ cookies })
+
+    // Generate a unique ID for the user
+    const userId = randomUUID()
+
+    // Insert user data into the users table
+    const { data, error } = await supabase
+      .from("users")
+      .insert({
+        id: userId,
+        name: userInfo.name,
+        email: userInfo.email,
+        created_at: new Date().toISOString(),
+      })
+      .select()
+
+    if (error) throw error
+
+    return { success: true, userId, userData: data[0] }
+  } catch (error) {
+    console.error("Error saving user info:", error)
+    return { success: false, error: "Failed to save user information" }
+  }
+}
+
+export async function saveAssessmentResult(userId: string, result: AssessmentResult) {
+  try {
+    const supabase = createServerActionClient({ cookies })
+
+    // Insert assessment result into the assessment_results table
+    const { data, error } = await supabase
+      .from("assessment_results")
+      .insert({
+        user_id: userId,
+        result_data: result,
+        created_at: new Date().toISOString(),
+      })
+      .select()
+
+    if (error) throw error
+
+    return { success: true, resultId: data[0].id }
+  } catch (error) {
+    console.error("Error saving assessment result:", error)
+    return { success: false, error: "Failed to save assessment result" }
+  }
+}
+
+export async function sendResultEmail(email: string, name: string, resultId: string) {
+  try {
+    const resultUrl = `${process.env.NEXT_PUBLIC_SITE_URL || "https://mygem.com"}/assessment/report/${resultId}`
+
+    // Email content
+    const msg = {
+      to: email,
+      from: process.env.EMAIL_FROM || "noreply@mygem.com",
+      subject: "Your GEM Assessment Results",
+      html: `
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+          <h1 style="color: #0062ff;">Your GEM Assessment Results</h1>
+          <p>Hello ${name},</p>
+          <p>Thank you for completing the GEM Assessment. Your personalized results are ready to view.</p>
+          <p>You can access your full report anytime using the link below:</p>
+          <p style="margin: 20px 0;">
+            <a href="${resultUrl}" style="background-color: #0062ff; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; display: inline-block;">
+              View Your Full Report
+            </a>
+          </p>
+          <p>This link is unique to you and will allow you to revisit your results whenever you need.</p>
+          <p>If you have any questions about your results, please don't hesitate to contact us.</p>
+          <p>Best regards,<br>The GEM Team</p>
+        </div>
+      `,
+    }
+
+    // Send the email using SendGrid
+    await sgMail.send(msg)
+
+    return { success: true }
+  } catch (error) {
+    console.error("Error sending email:", error)
+    return { success: false, error: "Failed to send email" }
+  }
+}

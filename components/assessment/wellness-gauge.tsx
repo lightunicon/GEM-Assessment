@@ -11,23 +11,32 @@ interface WellnessGaugeProps {
 
 export default function WellnessGauge({ domainScores }: WellnessGaugeProps) {
   // Use provided domain scores or fallback to default values
+  // Reverse the order of domains to match the results page
   const values = domainScores
-    ? Object.fromEntries(domainScores.map((item) => [item.domain, item.score]))
+    ? Object.fromEntries(
+        domainScores
+          .slice()
+          .reverse()
+          .map((item) => [item.domain, item.score]),
+      )
     : {
         "Spiritual Practice": 1.0,
         "Purpose & Meaning": 2.0,
         "Service & Contribution": 1.0,
-        "Human Connection": 4.5,
-        "Health & Wellbeing": 4.5,
-        "Growth & Learning": 3.5,
+        "Human Connection": 3.0,
+        "Health & Wellbeing": 3.0,
+        "Growth & Learning": 2.5,
       }
 
   const categories = Object.keys(values)
-  const maxValue = 5.0
+  const maxValue = 5.0 // Update max value to 5 instead of 10
 
   // Colors for each category (from outside to inside)
   const colors = domainScores
-    ? domainScores.map((item) => item.color)
+    ? domainScores
+        .slice()
+        .reverse()
+        .map((item) => item.color)
     : [
         "#eac305", // Yellow for Spiritual Practice
         "#f27364", // Orange/Red for Purpose & Meaning
@@ -38,7 +47,7 @@ export default function WellnessGauge({ domainScores }: WellnessGaugeProps) {
       ]
 
   return (
-    <Card className="w-full mx-auto border-none">
+    <Card className="w-full mx-auto border-none !shadow-none">
       <CardContent className="flex flex-col items-center">
         <div className="relative w-[450px] h-[450px]">
           <div className="w-1/2 h-1/2 absolute left-0 top-0 flex flex-col gap-1 text-[0.9rem] leading-[1.25rem] pt-[11px] pr-[1.5rem] text-right">
@@ -68,7 +77,7 @@ export default function WellnessGauge({ domainScores }: WellnessGaugeProps) {
                     cy="100"
                     r={radius}
                     fill="none"
-                    stroke="#e5e5e5"
+                    stroke="#ECECEC"
                     strokeWidth="6"
                     strokeLinecap="round"
                     strokeDasharray={backCircleDasharray}

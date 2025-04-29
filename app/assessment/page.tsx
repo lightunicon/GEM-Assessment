@@ -19,6 +19,8 @@ import "swiper/css/pagination"
 
 // Key for storing responses in localStorage
 const STORAGE_KEY = "gem_assessment_responses"
+// Add a new constant for the completion flag
+const COMPLETION_FLAG = "gem_assessment_completed"
 
 export default function AssessmentPage() {
   const router = useRouter()
@@ -38,7 +40,31 @@ export default function AssessmentPage() {
   const swiperRef = useRef<any>(null)
 
   // Load any existing responses from localStorage when the component mounts
+  // Update the useEffect that loads responses to check for the completion flag
   useEffect(() => {
+    // Check if the user has completed the assessment previously
+    const hasCompletedBefore = localStorage.getItem(COMPLETION_FLAG) === "true"
+
+    // If they've completed it before, reset everything
+    if (hasCompletedBefore) {
+      // Clear the stored responses
+      localStorage.removeItem(STORAGE_KEY)
+      // Clear the completion flag
+      localStorage.removeItem(COMPLETION_FLAG)
+      // Reset state
+      setResponses([])
+      setCurrentQuestion(0)
+      setPhase("screen")
+      setDomainsNeedingFollowup([])
+      setFollowupQuestionsFiltered([])
+      setSelectedValue(null)
+      setHasGoneBack(false)
+
+      setPageLoading(false)
+      return
+    }
+
+    // Original code for loading saved responses
     try {
       const savedResponses = localStorage.getItem(STORAGE_KEY)
       if (savedResponses) {
@@ -245,18 +271,18 @@ export default function AssessmentPage() {
           >
             {currentQuestions.map((question, index) => (
               <SwiperSlide key={question.id}>
-                <div className="w-full flex flex-col items-center justify-center">
+                <div className="w-full flex flex-col items-center justify-center px-4 md:px-0">
                   <div className="text-center mb-16 md:mb-24 w-full">
                     <h1 className="text-2xl md:text-3xl font-bold mb-8 md:mb-16">{question.text}</h1>
                   </div>
 
-                  <div className="w-full">
+                  <div className="w-full max-w-full">
                     <div className="relative">
                       {/* Line connecting circles */}
-                      <div className="absolute top-5 left-0 right-0 h-0.5 bg-gray-200 -translate-y-1/2"></div>
+                      <div className="absolute top-5 left-5 right-5 h-0.5 bg-gray-200 -translate-y-1/2"></div>
 
                       {/* Rating circles */}
-                      <div className="flex justify-between relative">
+                      <div className="flex justify-between relative px-5">
                         {[1, 2, 3, 4, 5].map((value) => {
                           const isSelected = responses.find((r) => r.questionId === question.id)?.answer === value
                           return (
@@ -268,7 +294,7 @@ export default function AssessmentPage() {
                                 isSelected
                                   ? "bg-blue-primary text-white"
                                   : "bg-white border-2 border-gray-300 hover:border-blue-primary"
-                              } ${isTransitioning ? "opacity-50 cursor-not-allowed" : ""}`}
+                              } ${isTransitioning ? "opacity-100 cursor-not-allowed" : ""}`}
                               aria-label={`Rate ${value} out of 5}`}
                             >
                               {isSelected && <span className="sr-only">Selected: </span>}
@@ -278,12 +304,12 @@ export default function AssessmentPage() {
                       </div>
 
                       {/* Labels */}
-                      <div className="flex justify-between mt-2 text-sm text-gray-600">
-                        <span className="text-center w-20 -ml-3">Not True</span>
+                      <div className="flex justify-between mt-2 text-sm text-gray-600 w-full text-center">
+                        <span className="text-center w-20">Not True</span>
                         <span className="text-center w-20">Sometimes True</span>
                         <span className="text-center w-20">Neutral</span>
                         <span className="text-center w-20">Mostly True</span>
-                        <span className="text-center w-20 -mr-3">Always True</span>
+                        <span className="text-center w-20">Always True</span>
                       </div>
                     </div>
                   </div>
@@ -303,16 +329,14 @@ export default function AssessmentPage() {
               <ArrowLeft className="h-5 w-5" />
             </Button>
 
-            {hasGoneBack && (
-              <Button
-                variant="outline"
-                className="rounded-full w-12 h-12 p-0"
-                onClick={goToNextQuestion}
-                disabled={isTransitioning || !currentResponse}
-              >
-                <ArrowRight className="h-5 w-5" />
-              </Button>
-            )}
+            <Button
+              variant="outline"
+              className="rounded-full w-12 h-12 p-0"
+              onClick={goToNextQuestion}
+              disabled={isTransitioning || !currentResponse}
+            >
+              <ArrowRight className="h-5 w-5" />
+            </Button>
           </div>
         </div>
       </main>

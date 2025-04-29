@@ -7,13 +7,13 @@ export default function WhyThisMattersSection() {
   return (
     <section id="why-this-matters" className="py-16 md:py-24 bg-[#8fdfda] overflow-hidden">
     {/* Abstract shapes positioned on the right side */}
-      <div className="absolute right-0 h-full w-full md:w-1/2 overflow-hidden pointer-events-none z-10 pt-8">
+      <div className="absolute md:right-0 md:h-[700px] md:w-full md:w-1/2 overflow-hidden pointer-events-none z-10 pt-4">
           <Image
             src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-99kK9RluTlZkdDRyuMI0apAEZUG7Ej.png"
             alt="Abstract colorful shapes"
             width={501}
             height={301}
-            className="absolute right-0 h-full object-contain object-right h-[50rem]"
+            className="absolute right-0 h-full object-contain object-right h-[650px]"
           />
       </div>
 

@@ -11,16 +11,13 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { motion } from "framer-motion"
 import { CheckCircle } from "lucide-react"
-import { createClientComponentClient } from "@supabase/auth-helpers-nextjs"
-import { toast } from "sonner"
-import type { AssessmentResult } from "@/types/assessment"
 
-// Key for storing responses in localStorage
-const STORAGE_KEY = "gem_assessment_responses"
+// Import the server action at the top
+import { saveUserInfo } from "@/app/actions/assessment-actions"
+import { toast } from "sonner"
 
 export default function CompletePage() {
   const router = useRouter()
-  const supabase = createClientComponentClient()
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -64,6 +61,7 @@ export default function CompletePage() {
     return valid
   }
 
+  // Update the handleSubmit function with the following changes:
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!validateForm()) return
@@ -71,64 +69,37 @@ export default function CompletePage() {
     setIsSubmitting(true)
 
     try {
-      // Get assessment result from localStorage
-      const savedResult = localStorage.getItem("gem_assessment_result")
-      let assessmentResult: AssessmentResult | null = null
+      // Store user info in localStorage for immediate use
+      localStorage.setItem(
+        "gem_user_info",
+        JSON.stringify({
+          name: formData.name,
+          email: formData.email,
+          timestamp: new Date().toISOString(),
+        }),
+      )
 
-      if (savedResult) {
-        assessmentResult = JSON.parse(savedResult)
-      }
-
-      // Store user info in localStorage
-      const userInfo = {
+      // Save user info to Supabase
+      const result = await saveUserInfo({
         name: formData.name,
         email: formData.email,
-        timestamp: new Date().toISOString(),
+      })
+
+      if (!result.success) {
+        throw new Error(result.error || "Failed to save user information")
       }
 
-      localStorage.setItem("gem_user_info", JSON.stringify(userInfo))
+      // Store userId in localStorage for the results page
+      localStorage.setItem("gem_user_id", result.userId)
 
-      // Save user to Supabase users table
-      const { data: userData, error: userError } = await supabase
-        .from("users")
-        .upsert(
-          {
-            email: formData.email,
-            name: formData.name,
-            created_at: new Date().toISOString(),
-          },
-          { onConflict: "email" },
-        )
-        .select()
-
-      if (userError) {
-        console.error("Error saving user:", userError)
-        toast.error("Error saving user information")
-        throw userError
-      }
-
-      // Save assessment result to Supabase assessments table
-      if (assessmentResult) {
-        const { error: assessmentError } = await supabase.from("assessments").insert({
-          user_email: formData.email,
-          domain_scores: assessmentResult.domainScores,
-          virtue_scores: assessmentResult.virtueScores,
-          created_at: new Date().toISOString(),
-        })
-
-        if (assessmentError) {
-          console.error("Error saving assessment:", assessmentError)
-          toast.error("Error saving assessment results")
-          throw assessmentError
-        }
-      }
+      // Set a flag indicating the assessment has been completed
+      localStorage.setItem("gem_assessment_completed", "true")
 
       // Redirect to results page
       router.push("/assessment/results")
     } catch (error) {
-      console.error("Submission error:", error)
-      toast.error("An error occurred. Please try again.")
-    } finally {
+      console.error("Error during submission:", error)
+      toast.error("There was a problem saving your information. Please try again.")
       setIsSubmitting(false)
     }
   }

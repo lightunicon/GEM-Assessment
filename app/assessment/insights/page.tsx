@@ -236,12 +236,11 @@ export default function InsightsPage() {
       Thankfulness: "Spiritual Practice",
     }
 
-    // In the generateVirtueScores function, update to use 0-5 scale
-    // Generate scores for each virtue (between 0.0 and 5.0)
+    // Generate scores for each virtue (between 1.0 and 10.0)
     return virtues
       .map((virtue) => {
-        // Generate a random score with one decimal place between 0 and 5
-        const score = Math.round((Math.random() * 4.9 + 0.1) * 10) / 10
+        // Generate a random score with one decimal place
+        const score = Math.round((Math.random() * 9 + 1) * 10) / 10
         return {
           name: virtue,
           score,
@@ -523,7 +522,7 @@ export default function InsightsPage() {
                             className="h-full rounded-full"
                             style={{ backgroundColor: getScoreColor(virtue.score) }}
                             initial={{ width: 0 }}
-                            animate={{ width: `${(virtue.score / 10) * 100}%` }}
+                            animate={{ width: `${(virtue.score / 5) * 100}%` }}
                             transition={{ duration: 1, delay: 0.2 + index * 0.03 }}
                           ></motion.div>
                         </div>
@@ -544,8 +543,8 @@ export default function InsightsPage() {
           <h2 className="text-xl font-bold mb-4">What do these scores mean?</h2>
           <p className="text-gray-700 mb-4">
             Your virtue scores reflect how strongly each quality is expressed in your life right now. Higher scores
-            (7-10) indicate virtues that come naturally to you, while mid-range scores (4-6) show qualities you access
-            situationally. Lower scores (1-3) represent virtues that may be underdeveloped or blocked.
+            (3.5-5) indicate virtues that come naturally to you, while mid-range scores (2-3.5) show qualities you
+            access situationally. Lower scores (1-2) represent virtues that may be underdeveloped or blocked.
           </p>
           <p className="text-gray-700 mb-4">
             Remember that all virtues exist within you—low scores don't mean absence, just current imbalance. The GEM
