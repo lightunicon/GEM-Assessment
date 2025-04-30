@@ -60,7 +60,7 @@ export default function WhyThisMattersSection() {
           transition={{ duration: 0.8, delay: 0.2 }}
           className="flex flex-col md:flex-row-reverse items-center gap-8 md:gap-16 max-w-6xl mx-auto relative z-10"
         >
-          <div className="w-full md:w-1/2 relative z-10">
+          <div className="w-full md:w-1/2 order-2 md:order-1 relative z-10">
             <h3 className="text-3xl md:text-4xl font-bold mb-6 text-black">
               Virtue Networks Shape Every Aspect Of Life
             </h3>
@@ -73,7 +73,7 @@ export default function WhyThisMattersSection() {
               starts by restoring what's out of sync.
             </p>
           </div>
-          <div className="w-full md:w-1/2">
+          <div className="w-full md:w-1/2 order-1 md:order-2">
             <div className="rounded-3xl overflow-hidden shadow-2xl transform transition-transform duration-500 hover:scale-[1.02]">
               <Image
                 src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-HUXys2GFGbNCdZAS7R2AHm8HEjGUqN.png"

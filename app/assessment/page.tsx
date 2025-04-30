@@ -51,6 +51,8 @@ export default function AssessmentPage() {
       localStorage.removeItem(STORAGE_KEY)
       // Clear the completion flag
       localStorage.removeItem(COMPLETION_FLAG)
+      // Clear the email sent flag
+      localStorage.removeItem("gem_email_sent")
       // Reset state
       setResponses([])
       setCurrentQuestion(0)

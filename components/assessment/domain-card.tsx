@@ -104,8 +104,8 @@ const GrowthIcon = () => (
 
 // Domain background colors
 const domainColors = {
-  "Growth & Learning": "bg-blue-200",
-  "Health & Wellbeing": "bg-teal-200",
+  "Growth & Learning": "bg-teal-200",
+  "Health & Wellbeing": "bg-blue-200",
   "Human Connection": "bg-purple-200",
   "Service & Contribution": "bg-pink-200",
   "Purpose & Meaning": "bg-orange-200",
@@ -176,13 +176,6 @@ export default function DomainCard({ domain, index }: DomainCardProps) {
 
       <h3 className="text-xl font-bold mb-2">{domain.domain}</h3>
       <p className="text-sm flex-grow mb-4">{getDescription()}</p>
-
-      <Link
-        href={`/assessment/domains/${domain.domain.toLowerCase().replace(/\s+/g, "-")}`}
-        className="flex items-center text-sm font-medium hover:underline"
-      >
-        See Detail <ChevronRight size={16} className="ml-1" />
-      </Link>
     </motion.div>
   )
 }

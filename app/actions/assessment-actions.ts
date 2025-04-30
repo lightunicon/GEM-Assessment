@@ -19,23 +19,40 @@ export async function saveUserInfo(userInfo: UserInfo) {
   try {
     const supabase = createServerActionClient({ cookies })
 
-    // Generate a unique ID for the user
-    const userId = randomUUID()
-
-    // Insert user data into the users table
-    const { data, error } = await supabase
+    // First check if user already exists
+    const { data: existingUser, error: fetchError } = await supabase
       .from("users")
-      .insert({
-        id: userId,
-        name: userInfo.name,
-        email: userInfo.email,
-        created_at: new Date().toISOString(),
-      })
-      .select()
+      .select("id")
+      .eq("email", userInfo.email)
+      .single()
 
-    if (error) throw error
+    if (fetchError && fetchError.code !== "PGRST116") { // PGRST116 is "no rows returned" error
+      throw fetchError
+    }
 
-    return { success: true, userId, userData: data[0] }
+    let userId: string
+
+    if (existingUser) {
+      // Use existing user's ID
+      userId = existingUser.id
+    } else {
+      // Generate a new ID for new users
+      userId = randomUUID()
+
+      // Insert new user data into the users table
+      const { error: insertError } = await supabase
+        .from("users")
+        .insert({
+          id: userId,
+          name: userInfo.name,
+          email: userInfo.email,
+          created_at: new Date().toISOString(),
+        })
+
+      if (insertError) throw insertError
+    }
+
+    return { success: true, userId }
   } catch (error) {
     console.error("Error saving user info:", error)
     return { success: false, error: "Failed to save user information" }
@@ -66,6 +83,7 @@ export async function saveAssessmentResult(userId: string, result: AssessmentRes
 }
 
 export async function sendResultEmail(email: string, name: string, resultId: string) {
+  console.log("Sending email to:", email)
   try {
     const resultUrl = `${process.env.NEXT_PUBLIC_SITE_URL || "https://mygem.com"}/assessment/report/${resultId}`
 

@@ -5,7 +5,7 @@ import Image from "next/image"
 
 export default function ResearchCard() {
   return (
-    <section className="py-16 md:py-24 bg-[#8fdfda] overflow-hidden">
+    <section id="why-this-works" className="py-16 md:py-24 bg-[#8fdfda] overflow-hidden">
       <div className="container mx-auto px-4">
           <div className="ralative">
         <motion.div

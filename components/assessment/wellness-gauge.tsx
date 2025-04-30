@@ -32,18 +32,13 @@ export default function WellnessGauge({ domainScores }: WellnessGaugeProps) {
   const maxValue = 5.0 // Update max value to 5 instead of 10
 
   // Colors for each category (from outside to inside)
-  const colors = domainScores
-    ? domainScores
-        .slice()
-        .reverse()
-        .map((item) => item.color)
-    : [
+  const colors = [
         "#eac305", // Yellow for Spiritual Practice
         "#f27364", // Orange/Red for Purpose & Meaning
         "#e958bb", // Pink for Service & Contribution
         "#b64ff6", // Purple for Human Connection
-        "#3ac1bf", // Teal for Health & Wellbeing
-        "#3d93d4", // Blue for Growth & Learning
+        "#3d93d4", // Green for Growth & Learning
+        "#3ac1bf", // Blue for Health & Wellbeing
       ]
 
   return (

@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion"
 import Image from "next/image"
+import AbstractBlob from "@/public/images/abstract-blob.png"
 
 export default function WhatYouGetSection() {
   return (
@@ -11,7 +12,7 @@ export default function WhatYouGetSection() {
         style={{ width: "501px", height: "70px", top: "-200px", right: 0, zIndex: 0, pointerEvents: "none" }}
       >
         <Image
-          src="/images/abstract-blob.png"
+          src={AbstractBlob}
           alt="Abstract colorful shapes"
           width={501}
           height={70}

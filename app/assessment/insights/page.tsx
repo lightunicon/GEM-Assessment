@@ -18,9 +18,9 @@ import { toast } from "sonner"
 // Define all domains
 const DOMAINS: Domain[] = [
   "Spiritual Practice",
-  "Purpose & Meaning",
+  "Purpose & Meaning", 
   "Service & Contribution",
-  "Relationships & Community",
+  "Human Connection",
   "Health & Wellbeing",
   "Growth & Learning",
 ]
@@ -30,7 +30,7 @@ export default function InsightsPage() {
   const [filteredScores, setFilteredScores] = useState<VirtueScore[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState("")
-  const [activeTab, setActiveTab] = useState("all")
+  const [activeTab, setActiveTab] = useState("Spiritual Practice")
   const [userName, setUserName] = useState("Guest")
   const [domainScores, setDomainScores] = useState<any[]>([])
   const [isGeneratingPDF, setIsGeneratingPDF] = useState(false)
@@ -179,17 +179,17 @@ export default function InsightsPage() {
       Assertiveness: "Growth & Learning",
       Authenticity: "Purpose & Meaning",
       Beauty: "Spiritual Practice",
-      Caring: "Relationships & Community",
+      Caring: "Human Connection",
       Charity: "Service & Contribution",
       Cleanliness: "Health & Wellbeing",
       Commitment: "Purpose & Meaning",
-      Compassion: "Relationships & Community",
+      Compassion: "Human Connection",
       Confidence: "Growth & Learning",
-      Consideration: "Relationships & Community",
+      Consideration: "Human Connection",
       Contentment: "Spiritual Practice",
-      Cooperation: "Relationships & Community",
+      Cooperation: "Human Connection",
       Courage: "Growth & Learning",
-      Courtesy: "Relationships & Community",
+      Courtesy: "Human Connection",
       Creativity: "Growth & Learning",
       Detachment: "Spiritual Practice",
       Diligence: "Growth & Learning",
@@ -198,10 +198,10 @@ export default function InsightsPage() {
       Faithfulness: "Spiritual Practice",
       Flexibility: "Growth & Learning",
       Forbearance: "Spiritual Practice",
-      Forgiveness: "Relationships & Community",
-      Friendliness: "Relationships & Community",
+      Forgiveness: "Human Connection",
+      Friendliness: "Human Connection",
       Generosity: "Service & Contribution",
-      Gentleness: "Relationships & Community",
+      Gentleness: "Human Connection",
       Grace: "Spiritual Practice",
       Gratitude: "Spiritual Practice",
       Helpfulness: "Service & Contribution",
@@ -213,26 +213,26 @@ export default function InsightsPage() {
       Integrity: "Purpose & Meaning",
       Joyfulness: "Health & Wellbeing",
       Justice: "Service & Contribution",
-      Kindness: "Relationships & Community",
-      Love: "Relationships & Community",
-      Loyalty: "Relationships & Community",
+      Kindness: "Human Connection",
+      Love: "Human Connection",
+      Loyalty: "Human Connection",
       Mercy: "Service & Contribution",
       Modesty: "Spiritual Practice",
       Moderation: "Health & Wellbeing",
       Obedience: "Purpose & Meaning",
       Orderliness: "Health & Wellbeing",
-      Patience: "Relationships & Community",
+      Patience: "Human Connection",
       Peacefulness: "Spiritual Practice",
       Perseverance: "Growth & Learning",
       Purity: "Spiritual Practice",
       Purposefulness: "Purpose & Meaning",
-      Reliability: "Relationships & Community",
-      Respect: "Relationships & Community",
+      Reliability: "Human Connection",
+      Respect: "Human Connection",
       Responsibility: "Purpose & Meaning",
       Reverence: "Spiritual Practice",
       "Self-discipline": "Health & Wellbeing",
       Service: "Service & Contribution",
-      Tact: "Relationships & Community",
+      Tact: "Human Connection",
       Thankfulness: "Spiritual Practice",
     }
 
@@ -453,7 +453,7 @@ export default function InsightsPage() {
         </div>
       </header>
 
-      <main className="max-w-3xl mx-auto px-4 py-8 md:py-12">
+      <main className="max-w-5xl mx-auto px-4 py-8 md:py-12">
         <div className="mb-8">
           <Link
             href="/assessment/results"
@@ -463,76 +463,149 @@ export default function InsightsPage() {
             <span>Back to Results</span>
           </Link>
         </div>
-
         <div className="mb-12 text-center">
-          <h1 className="text-3xl font-bold mb-4">{userName}, here are your results</h1>
+          <h1 className="text-3xl font-bold mb-4">{userName.split(' ')[0]}, here are your results</h1>
           <p className="text-gray-600">Your detailed virtue scores reveal your inner strengths and areas for growth</p>
         </div>
 
-        <div className="mb-8">
-          <div className="flex flex-col md:flex-row gap-4 mb-6">
-            <div className="relative flex-grow">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={18} />
-              <Input placeholder="Search virtues..." className="pl-10" value={searchQuery} onChange={handleSearch} />
-            </div>
-            <Button
-              variant="outline"
-              className="flex items-center gap-2"
-              onClick={() => generatePDF()}
-              disabled={isGeneratingPDF}
+        <div className="flex overflow-x-auto no-scrollbar flex-nowrap justify-start md:justify-center border-b border-[#7EB3B1] px-4 mb-8 mb-3">
+          {DOMAINS.map((domain) => (
+            <button
+              key={domain}
+              className={`text-center px-3 md:px-4 cursor-pointer flex-shrink-0 min-w-[80px] focus:outline-none ${
+                activeTab === domain ? 'text-black font-bold mt-3' : 'text-black'}`}
+              onClick={() => setActiveTab(domain)}
             >
-              <Download size={18} />
-              <span>{isGeneratingPDF ? "Generating..." : "Download Report"}</span>
-            </Button>
-          </div>
-
-          <Tabs defaultValue="all" onValueChange={handleTabChange}>
-            <TabsList className="w-full overflow-x-auto flex-nowrap mb-6">
-              <TabsTrigger value="all">All Virtues</TabsTrigger>
-              {DOMAINS.map((domain) => (
-                <TabsTrigger key={domain} value={domain}>
-                  {domain}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-
-            <TabsContent value={activeTab} className="mt-0">
-              <div className="space-y-6">
-                {filteredScores.length > 0 ? (
-                  filteredScores.map((virtue, index) => (
-                    <motion.div
-                      key={`${virtue.name}-${index}`}
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.3, delay: index * 0.03 }}
-                      className="flex items-center gap-4"
-                    >
-                      <div className="w-10 h-10 bg-gray-200 rounded-full flex-shrink-0"></div>
-                      <div className="flex-grow">
-                        <div className="flex justify-between mb-1">
-                          <span className="text-sm font-medium">{virtue.name}</span>
-                          <span className="text-sm font-bold">{virtue.score.toFixed(1)}</span>
-                        </div>
-                        <div className="w-full bg-gray-100 rounded-full h-6 overflow-hidden">
-                          <motion.div
-                            className="h-full rounded-full"
-                            style={{ backgroundColor: getScoreColor(virtue.score) }}
-                            initial={{ width: 0 }}
-                            animate={{ width: `${(virtue.score / 5) * 100}%` }}
-                            transition={{ duration: 1, delay: 0.2 + index * 0.03 }}
-                          ></motion.div>
-                        </div>
-                      </div>
-                    </motion.div>
-                  ))
-                ) : (
-                  <div className="text-center py-12">
-                    <p className="text-gray-500">No virtues found matching your search.</p>
-                  </div>
+              <div className="flex justify-center items-center">
+                {domain === "Spiritual Practice" && (
+                  <svg width="35" height="35" viewBox="0 0 45 45" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path
+                    d="M32.2008 22.2583C32.2008 27.4404 27.999 31.6423 22.8168 31.6423C17.6347 31.6423 13.4328 27.4404 13.4328 22.2583H4.04883C4.04883 32.6226 12.4506 41.0263 22.8168 41.0263C33.183 41.0263 41.5848 32.6245 41.5848 22.2583H32.2008Z"
+                    fill="black"
+                  />
+                  <path
+                    d="M29.1984 13.0201C29.1984 16.545 26.3409 19.4025 22.816 19.4025C19.2911 19.4025 16.4336 16.545 16.4336 13.0201C16.4336 9.49514 22.816 3.79346 22.816 3.79346C22.816 3.79346 29.1984 9.49514 29.1984 13.0201Z"
+                    fill="black"
+                  />
+                </svg>
+                )}
+                {domain === "Purpose & Meaning" && (
+                  <svg width="35" height="35" viewBox="0 0 45 45" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path
+                    d="M22.8553 3.57031C12.4697 3.57031 4.04883 11.9893 4.04883 22.3768C4.04883 32.7642 12.4678 41.1832 22.8553 41.1832C33.2427 41.1832 41.6617 32.7642 41.6617 22.3768C41.6617 11.9893 33.2427 3.57031 22.8553 3.57031ZM22.8553 31.78C17.6625 31.78 13.4521 27.5695 13.4521 22.3768C13.4521 17.184 17.6625 12.9735 22.8553 12.9735C28.048 12.9735 32.2585 17.184 32.2585 22.3768C32.2585 27.5695 28.048 31.78 22.8553 31.78Z"
+                    fill="black"
+                  />
+                </svg>
+                )}
+                {domain === "Service & Contribution" && (
+                  <svg width="35" height="35" viewBox="0 0 44 45" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path
+                    d="M22.1992 44.3178C32.5635 44.3178 40.9672 35.916 40.9672 25.5498H31.5832C31.5832 30.732 27.3814 34.9338 22.1992 34.9338V44.3178Z"
+                    fill="black"
+                  />
+                  <path
+                    d="M22.1996 25.6506C17.0175 25.6506 12.8156 21.4487 12.8156 16.2666H3.43164C3.43164 26.6309 11.8334 35.0346 22.1996 35.0346V25.6506Z"
+                    fill="black"
+                  />
+                  <path
+                    d="M7.59529 13.2648C11.1202 13.2648 13.9777 10.4073 13.9777 6.8824C13.9777 3.3575 11.1202 0.5 7.59529 0.5C4.07038 0.5 1.21289 3.3575 1.21289 6.8824C1.21289 10.4073 4.07038 13.2648 7.59529 13.2648Z"
+                    fill="black"
+                  />
+                  <path
+                    d="M35.8365 22.5485C39.3614 22.5485 42.2189 19.691 42.2189 16.1661C42.2189 12.6412 39.3614 9.78369 35.8365 9.78369C32.3116 9.78369 29.4541 12.6412 29.4541 16.1661C29.4541 19.691 32.3116 22.5485 35.8365 22.5485Z"
+                    fill="black"
+                  />
+                </svg>
+                )}
+                {domain === "Human Connection" && (
+                  <svg width="35" height="35" viewBox="0 0 44 45" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path
+                    d="M10.9231 17.8413C14.5977 17.8413 17.5766 14.8624 17.5766 11.1877C17.5766 7.51307 14.5977 4.53418 10.9231 4.53418C7.24842 4.53418 4.26953 7.51307 4.26953 11.1877C4.26953 14.8624 7.24842 17.8413 10.9231 17.8413Z"
+                    fill="black"
+                  />
+                  <path
+                    d="M33.6828 17.8413C37.3575 17.8413 40.3364 14.8624 40.3364 11.1877C40.3364 7.51307 37.3575 4.53418 33.6828 4.53418C30.0082 4.53418 27.0293 7.51307 27.0293 11.1877C27.0293 14.8624 30.0082 17.8413 33.6828 17.8413Z"
+                    fill="black"
+                  />
+                  <path
+                    d="M10.9231 40.02C14.5977 40.02 17.5766 37.0411 17.5766 33.3664C17.5766 29.6918 14.5977 26.7129 10.9231 26.7129C7.24842 26.7129 4.26953 29.6918 4.26953 33.3664C4.26953 37.0411 7.24842 40.02 10.9231 40.02Z"
+                    fill="black"
+                  />
+                  <path
+                    d="M33.6828 40.02C37.3575 40.02 40.3364 37.0411 40.3364 33.3664C40.3364 29.6918 37.3575 26.7129 33.6828 26.7129C30.0082 26.7129 27.0293 29.6918 27.0293 33.3664C27.0293 37.0411 30.0082 40.02 33.6828 40.02Z"
+                    fill="black"
+                  />
+                </svg>
+                )}
+                {domain === "Health & Wellbeing" && (
+                  <svg width="35" height="35" viewBox="0 0 44 45" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path
+                    d="M41.1424 23.3813C41.1424 33.7456 32.7406 42.1493 22.3744 42.1493C12.0082 42.1493 3.60645 33.7475 3.60645 23.3813H41.1424Z"
+                    fill="black"
+                  />
+                  <path
+                    d="M3.60645 2.93213C13.9707 2.93213 22.3744 11.3339 22.3744 21.7001C12.0101 21.7001 3.60645 13.2983 3.60645 2.93213Z"
+                    fill="black"
+                  />
+                </svg>
+                )}
+                {domain === "Growth & Learning" && (
+                  <svg width="35" height="35" viewBox="0 0 44 45" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path
+                    d="M3.24805 22.4346C13.6123 22.4346 22.016 30.8364 22.016 41.2025C11.6517 41.2025 3.24805 32.8008 3.24805 22.4346Z"
+                    fill="black"
+                  />
+                  <path
+                    d="M41.1615 22.4346C30.7972 22.4346 22.3936 30.8364 22.3936 41.2025C32.7578 41.2025 41.1615 32.8008 41.1615 22.4346Z"
+                    fill="black"
+                  />
+                  <path
+                    d="M22.0706 3.59717C29.3992 10.9257 29.3992 22.8088 22.0706 30.1393C14.7421 22.8107 14.7421 10.9276 22.0706 3.59717Z"
+                    fill="black"
+                  />
+                </svg>
                 )}
               </div>
-            </TabsContent>
-          </Tabs>
+              <div className="text-sm whitespace-nowrap">{domain}</div>
+              {activeTab === domain && (
+                <motion.div className="h-[0.1rem] bg-blue-primary mt-2" layoutId="activeTab" />
+              )}
+            </button>
+          ))}
+        </div>
+
+        {/* Virtue List */}
+        <div className="space-y-6">
+          {filteredScores.length > 0 ? (
+            filteredScores.map((virtue, index) => (
+              <motion.div
+                key={`${virtue.name}-${index}`}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.3, delay: index * 0.03 }}
+                className="flex items-center gap-4"
+              >
+                {/* Virtue name left-aligned, no circle */}
+                <div className="w-40 text-left text-sm font-medium flex-shrink-0">{virtue.name}</div>
+                <div className="flex-grow flex items-center">
+                  <div className="w-full bg-gray-100 rounded-full h-6 overflow-hidden">
+                    <motion.div
+                      className="h-full rounded-full"
+                      style={{ backgroundColor: getScoreColor(virtue.score) }}
+                      initial={{ width: 0 }}
+                      animate={{ width: `${(virtue.score / 5) * 100}%` }}
+                      transition={{ duration: 1, delay: 0.2 + index * 0.03 }}
+                    ></motion.div>
+                  </div>
+                  <span className="ml-4 text-sm font-bold w-8 text-right">{virtue.score.toFixed(1)}</span>
+                </div>
+              </motion.div>
+            ))
+          ) : (
+            <div className="text-center py-12">
+              <p className="text-gray-500">No virtues found matching your search.</p>
+            </div>
+          )}
         </div>
 
         <div className="mt-12 border-t pt-8">
@@ -549,7 +622,7 @@ export default function InsightsPage() {
           </p>
           <div className="mt-8 text-center">
             <Button
-              className="bg-blue-primary hover:bg-blue-primary/90"
+              className="bg-black hover:bg-black/90 rounded-full"
               onClick={generatePDF}
               disabled={isGeneratingPDF}
             >

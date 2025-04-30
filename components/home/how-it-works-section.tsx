@@ -169,12 +169,12 @@ export default function HowItWorksSection() {
           transition={{ duration: 0.6 }}
           className="text-center max-w-5xl mx-auto mb-12"
         >
-          <p className="text-3xl md:text-5xl font-bold mb-8 text-black">The 6 core experiences</p>
+          <p className="text-3xl md:text-5xl font-bold mb-8 text-black">The 6 Core Experiences</p>
         </motion.div>
       </div>
       <div className="container mx-auto px-4 pt-12">
         <div className="max-w-6xl mx-auto">
-          <div className="flex overflow-x-auto no-scrollbar flex-nowrap justify-start md:justify-center border-b border-[#7EB3B1] pb-2 px-4">
+          <div className="flex overflow-x-auto no-scrollbar flex-nowrap justify-start md:justify-center border-b border-[#7EB3B1] px-4">
             {domains.map((domain) => (
               <div
                 key={domain.name}
