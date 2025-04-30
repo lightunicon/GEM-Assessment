@@ -12,7 +12,6 @@ import { ArrowLeft } from "lucide-react"
 import DomainCard from "@/components/assessment/domain-card"
 import WellnessGauge from "@/components/assessment/wellness-gauge"
 import PremiumInsightsSection from "@/components/assessment/premium-insights-section"
-// Import the server actions at the top
 import { saveAssessmentResult, sendResultEmail } from "@/app/actions/assessment-actions"
 import { toast } from "sonner"
 
@@ -21,57 +20,75 @@ const STORAGE_KEY = "gem_assessment_responses"
 
 export default function ResultsPage() {
   const [result, setResult] = useState<AssessmentResult | null>(null)
+  const [isPremium, setIsPremium] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
+  const [userName, setUserName] = useState("Guest")
   const [resultsSaved, setResultsSaved] = useState(false)
+  const [userId, setUserId] = useState<string | null>(null)
 
-  // Single function to handle saving results and sending email
+  useEffect(() => {
+    try {
+      const userInfo = localStorage.getItem("gem_user_info")
+      const storedUserId = localStorage.getItem("gem_user_id")
+      
+      if (userInfo) {
+        const { name } = JSON.parse(userInfo)
+        if (name) {
+          setUserName(name)
+        }
+      }
+      
+      if (storedUserId) {
+        setUserId(storedUserId)
+      }
+    } catch (error) {
+      console.error("Error loading user info:", error)
+    }
+  }, [])
+
   const saveResultsToSupabase = async (assessmentResult: AssessmentResult) => {
     try {
-      // Get user ID from localStorage
-      const userId = localStorage.getItem("gem_user_id")
       if (!userId) {
-        console.error("User ID not found in localStorage")
+        console.log("User ID not found, skipping save to Supabase")
         return
       }
 
-      // Get user info
       const userInfoStr = localStorage.getItem("gem_user_info")
       if (!userInfoStr) {
-        console.error("User info not found in localStorage")
+        console.log("User info not found, skipping save to Supabase")
         return
       }
 
       const userInfo = JSON.parse(userInfoStr)
+      console.log("User info retrieved:", { email: userInfo.email, name: userInfo.name })
 
-      // Check if results have already been saved
-      if (resultsSaved) {
-        console.log("Results already saved, skipping...")
+      const emailSent = localStorage.getItem("gem_email_sent")
+      if (emailSent === "true") {
+        console.log("Email already sent, skipping...")
         return
       }
 
-      // Save assessment result to Supabase
+      console.log("Saving assessment result to Supabase...")
       const saveResult = await saveAssessmentResult(userId, assessmentResult)
 
       if (!saveResult.success) {
         throw new Error(saveResult.error || "Failed to save assessment result")
       }
 
-      // Check if email has already been sent
-      const emailSent = localStorage.getItem("gem_email_sent")
-      if (emailSent !== "true") {
-        // Send email with the result link
+      if (saveResult.resultId) {
+        console.log("Assessment saved successfully, sending email...")
         const emailResult = await sendResultEmail(userInfo.email, userInfo.name, saveResult.resultId)
         
         if (emailResult.success) {
-          // Mark email as sent in localStorage
+          console.log("Email sent successfully")
           localStorage.setItem("gem_email_sent", "true")
           toast.success("Your results have been saved and a link has been sent to your email")
         } else {
+          console.error("Failed to send email:", emailResult.error)
           toast.error("Failed to send email. Please try again later.")
         }
       }
 
-      // Mark results as saved
       setResultsSaved(true)
     } catch (error) {
       console.error("Error saving results:", error)
@@ -79,62 +96,93 @@ export default function ResultsPage() {
     }
   }
 
-  // Single useEffect to handle loading and saving results
   useEffect(() => {
-    const loadAndSaveResults = async () => {
-      setIsLoading(true)
-      try {
-        // Set a flag in localStorage to indicate the assessment has been completed
-        localStorage.setItem("gem_assessment_completed", "true")
-        
-        // Load responses from localStorage
-        const savedResponses = localStorage.getItem(STORAGE_KEY)
-        let assessmentResult: AssessmentResult
+    localStorage.setItem("gem_assessment_completed", "true")
+    try {
+      const savedResponses = localStorage.getItem(STORAGE_KEY)
 
-        if (savedResponses) {
-          const responses = JSON.parse(savedResponses) as UserResponse[]
-          assessmentResult = createAssessmentResult(responses)
-        } else {
-          // Create default result if no responses found
-          const defaultDomainScores: DomainScore[] = DOMAINS.map((domain) => ({
-            domain,
-            score: 3.0,
-            color: DOMAIN_COLORS[domain],
-          }))
-
-          const defaultVirtues: VirtueScore[] = [
-            { name: "Compassion", score: 6.0, domain: "Service & Contribution" },
-            { name: "Patience", score: 6.0, domain: "Relationships & Community" },
-            { name: "Discipline", score: 6.0, domain: "Health & Wellbeing" },
-          ]
-
-          assessmentResult = {
-            domainScores: defaultDomainScores,
-            virtueScores: defaultVirtues,
-            timestamp: new Date().toISOString(),
-          }
-        }
-
-        // Set the result in state
+      if (savedResponses) {
+        const responses = JSON.parse(savedResponses) as UserResponse[]
+        const assessmentResult = createAssessmentResult(responses)
         setResult(assessmentResult)
-
-        // Store the result in localStorage
         localStorage.setItem("gem_assessment_result", JSON.stringify(assessmentResult))
 
-        // Save results to Supabase if not already saved
-        if (!resultsSaved) {
-          await saveResultsToSupabase(assessmentResult)
+        if (!resultsSaved && userId) {
+          saveResultsToSupabase(assessmentResult)
         }
-      } catch (error) {
-        console.error("Error loading assessment results:", error)
-        toast.error("There was a problem loading your results")
-      } finally {
-        setIsLoading(false)
-      }
-    }
+      } else {
+        const defaultDomainScores: DomainScore[] = DOMAINS.map((domain) => ({
+          domain,
+          score: 3.0,
+          color: DOMAIN_COLORS[domain],
+        }))
 
-    loadAndSaveResults()
-  }, [resultsSaved])
+        const sampleVirtues: VirtueScore[] = [
+          { name: "Forgiveness", score: 10.0, domain: "Spiritual Practice" },
+          { name: "Caring", score: 10.0, domain: "Relationships & Community" },
+          { name: "Compassion", score: 9.6, domain: "Service & Contribution" },
+          { name: "Detachment", score: 9.6, domain: "Spiritual Practice" },
+          { name: "Fair-mindedness", score: 8.3, domain: "Relationships & Community" },
+          { name: "Humility", score: 8.2, domain: "Growth & Learning" },
+          { name: "Honesty", score: 8.0, domain: "Relationships & Community" },
+          { name: "Intelligence", score: 7.9, domain: "Growth & Learning" },
+          { name: "Joyfulness", score: 7.7, domain: "Health & Wellbeing" },
+          { name: "Patience", score: 6.2, domain: "Relationships & Community" },
+          { name: "Discipline", score: 6.2, domain: "Health & Wellbeing" },
+          { name: "Courage", score: 5.6, domain: "Growth & Learning" },
+          { name: "Gratitude", score: 5.6, domain: "Spiritual Practice" },
+          { name: "Wisdom", score: 5.6, domain: "Purpose & Meaning" },
+          { name: "Generosity", score: 5.6, domain: "Service & Contribution" },
+          { name: "Mindfulness", score: 5.6, domain: "Spiritual Practice" },
+          { name: "Perseverance", score: 4.1, domain: "Growth & Learning" },
+          { name: "Empathy", score: 4.1, domain: "Relationships & Community" },
+          { name: "Kindness", score: 4.1, domain: "Service & Contribution" },
+          { name: "Balance", score: 3.7, domain: "Health & Wellbeing" },
+          { name: "Focus", score: 3.2, domain: "Purpose & Meaning" },
+          { name: "Resilience", score: 2.1, domain: "Health & Wellbeing" },
+          { name: "Authenticity", score: 2.0, domain: "Purpose & Meaning" },
+          { name: "Self-care", score: 1.8, domain: "Health & Wellbeing" },
+        ]
+
+        const result = {
+          domainScores: defaultDomainScores,
+          virtueScores: sampleVirtues,
+          timestamp: new Date().toISOString(),
+        }
+
+        setResult(result)
+        localStorage.setItem("gem_assessment_result", JSON.stringify(result))
+
+        if (!resultsSaved && userId) {
+          saveResultsToSupabase(result)
+        }
+      }
+    } catch (error) {
+      console.error("Error loading assessment results:", error)
+      const fallbackDomainScores: DomainScore[] = DOMAINS.map((domain) => ({
+        domain,
+        score: 3.0,
+        color: DOMAIN_COLORS[domain],
+      }))
+
+      const fallbackVirtues: VirtueScore[] = [
+        { name: "Compassion", score: 6.0, domain: "Service & Contribution" },
+        { name: "Patience", score: 6.0, domain: "Relationships & Community" },
+        { name: "Discipline", score: 6.0, domain: "Health & Wellbeing" },
+      ]
+
+      const result = {
+        domainScores: fallbackDomainScores,
+        virtueScores: fallbackVirtues,
+        timestamp: new Date().toISOString(),
+      }
+
+      setResult(result)
+      localStorage.setItem("gem_assessment_result", JSON.stringify(result))
+    } finally {
+      setIsLoading(false)
+    }
+  }, [resultsSaved, userId])
 
   // Calculate average score
   const averageScore = result?.domainScores
@@ -212,7 +260,7 @@ export default function ResultsPage() {
           {/* Left column - Main summary */}
           <div>
             <h1 className="text-3xl font-bold mb-2">
-              {result.domainScores[0].domain}, Your Overall score is {averageScore.toFixed(1)}
+              {userName.split(' ')[0]}, Your Overall score is {averageScore.toFixed(1)}
             </h1>
             <p className="text-gray-700 mb-8">
               Your Growth Equilibrium Map reveals how your current habits and mindset are shaping your personal

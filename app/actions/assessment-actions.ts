@@ -13,19 +13,12 @@ type UserInfo = {
 }
 
 // Configure SendGrid
-if (!process.env.SENDGRID_API_KEY) {
-  console.error("SENDGRID_API_KEY is not configured")
-}
-
-if (!process.env.EMAIL_FROM) {
-  console.error("EMAIL_FROM is not configured")
-}
-
 sgMail.setApiKey(process.env.SENDGRID_API_KEY || "")
 
 export async function saveUserInfo(userInfo: UserInfo) {
   try {
-    const supabase = createServerActionClient({ cookies })
+    const cookieStore = cookies()
+    const supabase = createServerActionClient({ cookies: () => cookieStore })
 
     // First check if user already exists
     const { data: existingUser, error: fetchError } = await supabase
@@ -69,7 +62,8 @@ export async function saveUserInfo(userInfo: UserInfo) {
 
 export async function saveAssessmentResult(userId: string, result: AssessmentResult) {
   try {
-    const supabase = createServerActionClient({ cookies })
+    const cookieStore = cookies()
+    const supabase = createServerActionClient({ cookies: () => cookieStore })
 
     // Insert assessment result into the assessment_results table
     const { data, error } = await supabase
@@ -91,22 +85,33 @@ export async function saveAssessmentResult(userId: string, result: AssessmentRes
 }
 
 export async function sendResultEmail(email: string, name: string, resultId: string) {
+  // Validate input parameters
+  if (!email || !name || !resultId) {
+    console.error("Missing required parameters for email sending")
+    return { success: false, error: "Missing required parameters" }
+  }
+
+  // Validate email format
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+  if (!emailRegex.test(email)) {
+    console.error("Invalid email format:", email)
+    return { success: false, error: "Invalid email format" }
+  }
+
+  // Validate SendGrid API key
+  if (!process.env.SENDGRID_API_KEY) {
+    console.error("SendGrid API key is not configured")
+    return { success: false, error: "Email service is not properly configured" }
+  }
+
   console.log("Sending email to:", email)
   try {
-    if (!process.env.SENDGRID_API_KEY) {
-      throw new Error("SendGrid API key is not configured")
-    }
-
-    if (!process.env.EMAIL_FROM) {
-      throw new Error("Email FROM address is not configured")
-    }
-
     const resultUrl = `${process.env.NEXT_PUBLIC_SITE_URL || "https://mygem.com"}/assessment/report/${resultId}`
 
     // Email content
     const msg = {
       to: email,
-      from: process.env.EMAIL_FROM,
+      from: process.env.EMAIL_FROM || "noreply@mygem.com",
       subject: "Your GEM Assessment Results",
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
@@ -128,19 +133,29 @@ export async function sendResultEmail(email: string, name: string, resultId: str
 
     // Send the email using SendGrid
     const response = await sgMail.send(msg)
-    console.log("SendGrid response:", response)
-
-    return { success: true }
-  } catch (error) {
-    console.error("Error sending email:", error)
-    // Log more detailed error information
-    if (error instanceof Error) {
-      console.error("Error details:", {
-        message: error.message,
-        stack: error.stack,
-        name: error.name
-      })
+    
+    if (response[0].statusCode >= 200 && response[0].statusCode < 300) {
+      console.log("Email sent successfully to:", email)
+      return { success: true }
+    } else {
+      console.error("SendGrid returned non-success status code:", response[0].statusCode)
+      return { success: false, error: "Failed to send email" }
     }
-    return { success: false, error: "Failed to send email. Please check server logs for details." }
+  } catch (error) {
+    // Handle specific SendGrid errors
+    if (error.response) {
+      console.error("SendGrid API error:", {
+        statusCode: error.response.statusCode,
+        body: error.response.body,
+        headers: error.response.headers
+      })
+      return { 
+        success: false, 
+        error: `Email service error: ${error.response.body?.errors?.[0]?.message || 'Unknown error'}`
+      }
+    }
+    
+    console.error("Error sending email:", error)
+    return { success: false, error: "Failed to send email" }
   }
 }
