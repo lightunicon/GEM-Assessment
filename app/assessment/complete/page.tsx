@@ -90,7 +90,9 @@ export default function CompletePage() {
       }
 
       // Store userId in localStorage for the results page
-      localStorage.setItem("gem_user_id", result.userId)
+      if (result.userId) {
+        localStorage.setItem("gem_user_id", result.userId)
+      }
 
       // Set a flag indicating the assessment has been completed
       localStorage.setItem("gem_assessment_completed", "true")

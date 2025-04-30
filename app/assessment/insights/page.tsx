@@ -8,19 +8,19 @@ import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { ArrowLeft, Download, Search } from "lucide-react"
 import { motion } from "framer-motion"
-import type { VirtueScore, AssessmentResult } from "@/types/assessment"
+import type { VirtueScore, AssessmentResult, Domain } from "@/types/assessment"
 import { Input } from "@/components/ui/input"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { jsPDF } from "jspdf"
-import "jspdf-autotable"
+import autoTable from "jspdf-autotable"
 import { toast } from "sonner"
 
 // Define all domains
-const DOMAINS = [
+const DOMAINS: Domain[] = [
   "Spiritual Practice",
   "Purpose & Meaning",
   "Service & Contribution",
-  "Human Connection",
+  "Relationships & Community",
   "Health & Wellbeing",
   "Growth & Learning",
 ]
@@ -175,21 +175,21 @@ export default function InsightsPage() {
     ]
 
     // Map virtues to domains (for demonstration purposes)
-    const domainMapping: Record<string, string> = {
+    const domainMapping: Record<string, Domain> = {
       Assertiveness: "Growth & Learning",
       Authenticity: "Purpose & Meaning",
       Beauty: "Spiritual Practice",
-      Caring: "Human Connection",
+      Caring: "Relationships & Community",
       Charity: "Service & Contribution",
       Cleanliness: "Health & Wellbeing",
       Commitment: "Purpose & Meaning",
-      Compassion: "Human Connection",
+      Compassion: "Relationships & Community",
       Confidence: "Growth & Learning",
-      Consideration: "Human Connection",
+      Consideration: "Relationships & Community",
       Contentment: "Spiritual Practice",
-      Cooperation: "Human Connection",
+      Cooperation: "Relationships & Community",
       Courage: "Growth & Learning",
-      Courtesy: "Human Connection",
+      Courtesy: "Relationships & Community",
       Creativity: "Growth & Learning",
       Detachment: "Spiritual Practice",
       Diligence: "Growth & Learning",
@@ -198,14 +198,14 @@ export default function InsightsPage() {
       Faithfulness: "Spiritual Practice",
       Flexibility: "Growth & Learning",
       Forbearance: "Spiritual Practice",
-      Forgiveness: "Spiritual Practice",
-      Friendliness: "Human Connection",
+      Forgiveness: "Relationships & Community",
+      Friendliness: "Relationships & Community",
       Generosity: "Service & Contribution",
-      Gentleness: "Human Connection",
+      Gentleness: "Relationships & Community",
       Grace: "Spiritual Practice",
       Gratitude: "Spiritual Practice",
       Helpfulness: "Service & Contribution",
-      Honesty: "Human Connection",
+      Honesty: "Purpose & Meaning",
       Honor: "Purpose & Meaning",
       Hope: "Spiritual Practice",
       Humility: "Spiritual Practice",
@@ -213,26 +213,26 @@ export default function InsightsPage() {
       Integrity: "Purpose & Meaning",
       Joyfulness: "Health & Wellbeing",
       Justice: "Service & Contribution",
-      Kindness: "Human Connection",
-      Love: "Human Connection",
-      Loyalty: "Human Connection",
-      Mercy: "Spiritual Practice",
+      Kindness: "Relationships & Community",
+      Love: "Relationships & Community",
+      Loyalty: "Relationships & Community",
+      Mercy: "Service & Contribution",
       Modesty: "Spiritual Practice",
       Moderation: "Health & Wellbeing",
-      Obedience: "Service & Contribution",
+      Obedience: "Purpose & Meaning",
       Orderliness: "Health & Wellbeing",
-      Patience: "Human Connection",
+      Patience: "Relationships & Community",
       Peacefulness: "Spiritual Practice",
       Perseverance: "Growth & Learning",
       Purity: "Spiritual Practice",
       Purposefulness: "Purpose & Meaning",
-      Reliability: "Human Connection",
-      Respect: "Human Connection",
-      Responsibility: "Service & Contribution",
+      Reliability: "Relationships & Community",
+      Respect: "Relationships & Community",
+      Responsibility: "Purpose & Meaning",
       Reverence: "Spiritual Practice",
       "Self-discipline": "Health & Wellbeing",
       Service: "Service & Contribution",
-      Tact: "Human Connection",
+      Tact: "Relationships & Community",
       Thankfulness: "Spiritual Practice",
     }
 
@@ -318,8 +318,7 @@ export default function InsightsPage() {
       // Create domain scores table
       const domainData = domainScores.map((domain) => [domain.domain, domain.score.toFixed(1)])
 
-      // @ts-ignore - jspdf-autotable types are not included
-      doc.autoTable({
+      autoTable(doc, {
         startY: 60,
         head: [["Domain", "Score"]],
         body: domainData,
@@ -329,8 +328,7 @@ export default function InsightsPage() {
 
       // Add virtue scores section
       doc.setFontSize(16)
-      // @ts-ignore - jspdf-autotable types are not included
-      doc.text("Virtue Scores", 20, doc.autoTable.previous.finalY + 15)
+      doc.text("Virtue Scores", 20, (doc as any).lastAutoTable.finalY + 15)
 
       // Group virtues by domain
       const virtuesByDomain: Record<string, VirtueScore[]> = {}
@@ -338,7 +336,7 @@ export default function InsightsPage() {
         virtuesByDomain[domain] = virtueScores.filter((virtue) => virtue.domain === domain)
       })
 
-      let yPosition = doc.autoTable.previous.finalY + 20
+      let yPosition = (doc as any).lastAutoTable.finalY + 20
 
       // Create tables for each domain
       for (const domain of DOMAINS) {
@@ -355,8 +353,7 @@ export default function InsightsPage() {
 
           const virtueData = domainVirtues.map((virtue) => [virtue.name, virtue.score.toFixed(1)])
 
-          // @ts-ignore - jspdf-autotable types are not included
-          doc.autoTable({
+          autoTable(doc, {
             startY: yPosition + 5,
             head: [["Virtue", "Score"]],
             body: virtueData,
@@ -364,8 +361,7 @@ export default function InsightsPage() {
             headStyles: { fillColor: [255, 3, 188] },
           })
 
-          // @ts-ignore - jspdf-autotable types are not included
-          yPosition = doc.autoTable.previous.finalY + 15
+          yPosition = (doc as any).lastAutoTable.finalY + 15
         }
       }
 

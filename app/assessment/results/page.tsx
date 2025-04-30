@@ -65,6 +65,13 @@ export default function ResultsPage() {
 
       const userInfo = JSON.parse(userInfoStr)
 
+      // Check if email has already been sent
+      const emailSent = localStorage.getItem("gem_email_sent")
+      if (emailSent === "true") {
+        console.log("Email already sent, skipping...")
+        return
+      }
+
       // Save assessment result to Supabase
       const saveResult = await saveAssessmentResult(userId, assessmentResult)
 
@@ -73,11 +80,18 @@ export default function ResultsPage() {
       }
 
       // Send email with the result link
-      await sendResultEmail(userInfo.email, userInfo.name, saveResult.resultId)
+      const emailResult = await sendResultEmail(userInfo.email, userInfo.name, saveResult.resultId)
+      
+      if (emailResult.success) {
+        // Mark email as sent in localStorage
+        localStorage.setItem("gem_email_sent", "true")
+        toast.success("Your results have been saved and a link has been sent to your email")
+      } else {
+        toast.error("Failed to send email. Please try again later.")
+      }
 
       // Mark results as saved
       setResultsSaved(true)
-      toast.success("Your results have been saved and a link has been sent to your email")
     } catch (error) {
       console.error("Error saving results:", error)
       toast.error("There was a problem saving your results")
