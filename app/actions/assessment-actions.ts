@@ -13,6 +13,14 @@ type UserInfo = {
 }
 
 // Configure SendGrid
+if (!process.env.SENDGRID_API_KEY) {
+  console.error("SENDGRID_API_KEY is not configured")
+}
+
+if (!process.env.EMAIL_FROM) {
+  console.error("EMAIL_FROM is not configured")
+}
+
 sgMail.setApiKey(process.env.SENDGRID_API_KEY || "")
 
 export async function saveUserInfo(userInfo: UserInfo) {
@@ -85,12 +93,20 @@ export async function saveAssessmentResult(userId: string, result: AssessmentRes
 export async function sendResultEmail(email: string, name: string, resultId: string) {
   console.log("Sending email to:", email)
   try {
+    if (!process.env.SENDGRID_API_KEY) {
+      throw new Error("SendGrid API key is not configured")
+    }
+
+    if (!process.env.EMAIL_FROM) {
+      throw new Error("Email FROM address is not configured")
+    }
+
     const resultUrl = `${process.env.NEXT_PUBLIC_SITE_URL || "https://mygem.com"}/assessment/report/${resultId}`
 
     // Email content
     const msg = {
       to: email,
-      from: process.env.EMAIL_FROM || "noreply@mygem.com",
+      from: process.env.EMAIL_FROM,
       subject: "Your GEM Assessment Results",
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
@@ -111,11 +127,20 @@ export async function sendResultEmail(email: string, name: string, resultId: str
     }
 
     // Send the email using SendGrid
-    await sgMail.send(msg)
+    const response = await sgMail.send(msg)
+    console.log("SendGrid response:", response)
 
     return { success: true }
   } catch (error) {
     console.error("Error sending email:", error)
-    return { success: false, error: "Failed to send email" }
+    // Log more detailed error information
+    if (error instanceof Error) {
+      console.error("Error details:", {
+        message: error.message,
+        stack: error.stack,
+        name: error.name
+      })
+    }
+    return { success: false, error: "Failed to send email. Please check server logs for details." }
   }
 }
