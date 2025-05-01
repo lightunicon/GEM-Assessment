@@ -12,6 +12,8 @@ import { motion } from "framer-motion"
 import DomainCard from "@/components/assessment/domain-card"
 import WellnessGauge from "@/components/assessment/wellness-gauge"
 import PremiumInsightsSection from "@/components/assessment/premium-insights-section"
+import snippets from "@/snippets.json"
+
 
 export default function ReportPage() {
   const params = useParams()
@@ -128,13 +130,25 @@ export default function ReportPage() {
           {/* Left column - Main summary */}
           <div>
             <h1 className="text-3xl font-bold mb-2">
-            {userName.split(' ')[0]}, Your Overall score is {averageScore.toFixed(1)}
+              {userName.split(' ')[0]}, Your Overall score is {averageScore.toFixed(1)}
             </h1>
             <p className="text-gray-700 mb-8">
-              Your Growth Equilibrium Map reveals how your current habits and mindset are shaping your personal
-              ecosystem. High scores in Relationships, Health, and Learning show strong external integration and
-              self-regulation. Lower scores in Spiritual Practice, Purpose, and Service suggest gaps in internal
-              coherence and broader impact.
+              {averageScore >= 4.0 ? (
+                <>
+                  <h2 className="text-xl font-bold mb-2">{snippets.overall.high.title}</h2>
+                  <h3>{snippets.overall.high.body}</h3>
+                </>
+              ) : averageScore >= 3.0 ? (
+                <>
+                  <h2 className="text-xl font-bold mb-2">{snippets.overall.medium.title}</h2>
+                  <h3>{snippets.overall.medium.body}</h3>
+                </>
+              ) : (
+                <>
+                  <h2 className="text-xl font-bold mb-2">{snippets.overall.low.title}</h2>
+                  <h3>{snippets.overall.low.body}</h3>
+                </>
+              )}
             </p>
 
             <div className="mb-8">

@@ -4,6 +4,10 @@ import { motion } from "framer-motion"
 import { ChevronRight } from "lucide-react"
 import Link from "next/link"
 import type { DomainScore } from "@/types/assessment"
+import snippets from "@/snippets.json"
+
+// Get the virtues_domains object from the snippets
+const virtuesDomains = snippets.virtues_domains
 
 // Update the domain icons to match the new domain names
 
@@ -114,20 +118,12 @@ const domainColors = {
 
 // Domain text descriptions
 const DOMAIN_DESCRIPTIONS = {
-  "Spiritual Practice":
-    "Low engagement in spiritual or reflective practices may result in reduced inner stability, lower emotional regulation, and a disconnection from deeper meaning or values.",
-  "Purpose & Meaning":
-    "A low score here can lead to feeling adrift, unmotivated, or chronically stressed, even if other areas of life seem successful. Purpose is a key predictor of longevity and psychological resilience.",
-  "Service & Contribution":
-    "Low involvement in service often correlates with higher self-focus and can undermine meaning and belonging. It may also reduce resilience during life transitions.",
-  "Human Connection":
-    "Low engagement in spiritual or reflective practices may result in reduced inner stability, lower emotional regulation, and a disconnection from deeper meaning or values.",
-  "Relationships & Community":
-    "Low engagement in spiritual or reflective practices may result in reduced inner stability, lower emotional regulation, and a disconnection from deeper meaning or values.",
-  "Health & Wellbeing":
-    "A low score here can lead to feeling adrift, unmotivated, or chronically stressed, even if other areas of life seem successful. Purpose is a key predictor of longevity and psychological resilience.",
-  "Growth & Learning":
-    "Low involvement in service often correlates with higher self-focus and can undermine meaning and belonging. It may also reduce resilience during life transitions.",
+  "Spiritual Practice": virtuesDomains["Spiritual Practice"].low.body,
+  "Purpose & Meaning": virtuesDomains["Purpose & Meaning"].low.body,
+  "Service & Contribution": virtuesDomains["Service & Contribution"].low.body,
+  "Human Connection": virtuesDomains["Human Connection"].low.body,
+  "Health & Wellbeing": virtuesDomains["Health & Wellbeing"].low.body,
+  "Growth & Learning": virtuesDomains["Growth & Learning"].low.body,
 }
 
 interface DomainCardProps {
@@ -146,7 +142,6 @@ export default function DomainCard({ domain, index }: DomainCardProps) {
       case "Service & Contribution":
         return <ServiceIcon />
       case "Human Connection":
-      case "Relationships & Community":
         return <ConnectionIcon />
       case "Health & Wellbeing":
         return <HealthIcon />
@@ -159,7 +154,14 @@ export default function DomainCard({ domain, index }: DomainCardProps) {
 
   // Get the domain description
   const getDescription = () => {
-    return DOMAIN_DESCRIPTIONS[domain.domain]
+    const domainData = virtuesDomains[domain.domain]
+    if (domain.score >= 4.0) {
+      return domainData.high.body
+    } else if (domain.score >= 3.0) {
+      return domainData.medium.body
+    } else {
+      return domainData.low.body
+    }
   }
 
   return (
@@ -177,5 +179,6 @@ export default function DomainCard({ domain, index }: DomainCardProps) {
       <h3 className="text-xl font-bold mb-2">{domain.domain}</h3>
       <p className="text-sm flex-grow mb-4">{getDescription()}</p>
     </motion.div>
+
   )
 }

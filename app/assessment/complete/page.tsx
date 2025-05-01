@@ -15,6 +15,7 @@ import { CheckCircle } from "lucide-react"
 // Import the server action at the top
 import { saveUserInfo } from "@/app/actions/assessment-actions"
 import { toast } from "sonner"
+import snippets from "@/snippets.json"
 
 export default function CompletePage() {
   const router = useRouter()
