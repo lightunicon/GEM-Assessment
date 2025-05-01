@@ -344,13 +344,13 @@ export default function AssessmentPage() {
       </main>
 
       <footer className="py-4 md:py-6 px-4 md:px-8 border-t">
-        <div className="mx-auto w-full max-w-6xl">
+        <div className="mx-auto w-full max-w-6xl px-[35px]">
           <div className="space-y-4">
             {/* Updated progress bar with percentage above and following progress */}
             <div className="relative pt-6">
               {/* Percentage text that follows the progress */}
               <motion.div
-                className="absolute top-0 text-sm font-medium w-[150px]"
+                className="absolute top-0 text-sm font-medium w-[105px]"
                 initial={{ left: 0 }}
                 animate={{ left: `${progressPercentage}%` }}
                 transition={{ duration: 0.5 }}

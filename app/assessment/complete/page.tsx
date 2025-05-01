@@ -167,7 +167,9 @@ export default function CompletePage() {
 
             <Button
               type="submit"
-              className="w-full bg-gradient-to-r from-blue-primary to-purple-light hover:opacity-90"
+              // className="bg-white hover:bg-gray-100 text-black font-medium px-8 py-4  text-lg h-auto"
+
+              className="w-full bg-gradient-to-r from-blue-primary to-purple-light hover:opacity-90 rounded-full"
               disabled={isSubmitting}
             >
               {isSubmitting ? (

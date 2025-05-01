@@ -260,7 +260,7 @@ export default function ResultsPage() {
           {/* Left column - Main summary */}
           <div>
             <h1 className="text-3xl font-bold mb-2">
-              {userName.split(' ')[0]}, Your Overall score is {averageScore.toFixed(1)}
+             {userName.split(' ')[0]}, Your Overall score is {averageScore.toFixed(1)}
             </h1>
             <p className="text-gray-700 mb-8">
               Your Growth Equilibrium Map reveals how your current habits and mindset are shaping your personal

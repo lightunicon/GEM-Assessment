@@ -90,7 +90,7 @@ export default function PremiumUpgradeModal({ isOpen, onClose, onUpgrade }: Prem
         </div>
 
         <DialogFooter className="flex flex-col sm:flex-row sm:justify-center gap-2">
-          <Button variant="outline" onClick={onClose} className="sm:w-auto w-full border-gray-200 text-gray-700">
+          <Button variant="outline" onClick={onClose} className="sm:w-auto w-full border-gray-200 text-gray-700 rounded-full">
             Maybe Later
           </Button>
           <Button
