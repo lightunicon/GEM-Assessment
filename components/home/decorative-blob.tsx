@@ -6,7 +6,7 @@ import { motion } from "framer-motion"
 export default function DecorativeBlob() {
   return (
     <div
-      className="absolute pointer-events-none md:width: 50px hidden md:block"
+      className="absolute pointer-events-none md:width: 50px hidden md:block md:left-0"
       style={{ width: "501px", top: "3970px", transform: "rotate(180deg)"}}
     >
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1.2 }}>

@@ -95,7 +95,7 @@ export default function PremiumUpgradeModal({ isOpen, onClose, onUpgrade }: Prem
           </Button>
           <Button
             onClick={handleUpgrade}
-            className="bg-gradient-to-r from-pink-500 to-purple-500 hover:opacity-90 sm:w-auto w-full"
+            className="bg-gradient-to-r from-pink-500 to-purple-500 hover:opacity-90 sm:w-auto w-full rounded-full"
             disabled={isProcessing}
           >
             {isProcessing ? (

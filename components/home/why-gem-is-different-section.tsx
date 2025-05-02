@@ -3,6 +3,9 @@
 import { useState, useRef, useEffect } from "react"
 import { motion } from "framer-motion"
 import { ChevronLeft, ChevronRight } from "lucide-react"
+import Image from "next/image"
+import AbstractBlob from "@/public/images/abstract-blob.png"
+
 
 export default function WhyGemIsDifferentSection() {
   const [currentIndex, setCurrentIndex] = useState(0)
@@ -151,7 +154,16 @@ export default function WhyGemIsDifferentSection() {
   const isRightDisabled = currentIndex === maxIndex
 
   return (
-    <section className="py-16 md:py-24 bg-[#8fdfda]">
+    <section className="py-16 md:py-24 bg-[#8fdfda] overflow-visible">
+      <div className="absolute md:right-0 md:h-[700px] md:w-full md:w-1/2 overflow-hidden pointer-events-none">
+          <Image
+            src={AbstractBlob}
+            alt="Abstract colorful shapes"
+            width={501}
+            height={301}
+            className="absolute right-0 h-full object-contain object-right h-[650px]"
+          />
+      </div>
       <div className="container mx-auto px-4 relative">
         <motion.div
           initial={{ opacity: 0, y: 20 }}

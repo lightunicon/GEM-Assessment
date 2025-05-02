@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useRef } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { cn } from "@/lib/utils"
 import Image from "next/image"
@@ -18,6 +18,8 @@ const scrollbarHideStyles = `
 
 export default function HowItWorksSection() {
   const [activeTab, setActiveTab] = useState("Spiritual Practice")
+  const tabListRef = useRef<HTMLDivElement>(null)
+  const tabRefs = useRef<(HTMLDivElement | null)[]>([])
 
   const domains = [
     {
@@ -158,6 +160,26 @@ export default function HowItWorksSection() {
     },
   ]
 
+  // Helper to scroll the active tab into view
+  const scrollToActiveTab = (index: number) => {
+    if (tabRefs.current[index] && tabListRef.current) {
+      const tab = tabRefs.current[index]
+      const container = tabListRef.current
+      if (tab && container) {
+        const tabRect = tab.getBoundingClientRect()
+        const containerRect = container.getBoundingClientRect()
+        // If tab is out of view on the left
+        if (tabRect.left < containerRect.left) {
+          container.scrollBy({ left: tabRect.left - containerRect.left - 16, behavior: "smooth" })
+        }
+        // If tab is out of view on the right
+        else if (tabRect.right > containerRect.right) {
+          container.scrollBy({ left: tabRect.right - containerRect.right + 16, behavior: "smooth" })
+        }
+      }
+    }
+  }
+
   return (
     <section id="how-it-works" className="py-16 md:py-24 bg-[#8fdfda]">
       <style>{scrollbarHideStyles}</style>
@@ -174,34 +196,83 @@ export default function HowItWorksSection() {
       </div>
       <div className="container mx-auto px-4 pt-12">
         <div className="max-w-6xl mx-auto">
-          <div className="flex overflow-x-auto no-scrollbar flex-nowrap justify-start md:justify-center border-b border-[#7EB3B1] px-4">
-            {domains.map((domain) => (
-              <div
-                key={domain.name}
-                className="text-center px-3 md:px-4 cursor-pointer flex-shrink-0 min-w-[80px]"
-                onClick={() => setActiveTab(domain.name)}
-              >
+          <div className="flex items-center border-b border-[#7EB3B1] px-4">
+            {/* Left Arrow */}
+            <button
+              className="mr-2 p-2 rounded-full bg-white shadow disabled:opacity-30"
+              onClick={() => {
+                const currentIndex = domains.findIndex((d) => d.name === activeTab)
+                if (currentIndex > 0) {
+                  setActiveTab(domains[currentIndex - 1].name)
+                  setTimeout(() => scrollToActiveTab(currentIndex - 1), 0)
+                }
+              }}
+              disabled={domains.findIndex((d) => d.name === activeTab) === 0}
+              aria-label="Previous"
+            >
+              {/* Left chevron SVG */}
+              <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M20 8L12 16L20 24" stroke="black" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+              </svg>
+            </button>
+
+            {/* Tabs */}
+            <div
+              ref={tabListRef}
+              className="flex overflow-x-auto no-scrollbar flex-nowrap justify-start md:justify-center w-full"
+              style={{ scrollBehavior: "smooth" }}
+            >
+              {domains.map((domain, idx) => (
                 <div
-                  className={cn(
-                    "flex justify-center items-center mb-3 transition-colors",
-                    activeTab === domain.name ? "text-blue-primary" : "text-gray-700",
-                  )}
+                  key={domain.name}
+                  ref={el => { tabRefs.current[idx] = el || null; }}
+                  className="text-center px-3 md:px-4 cursor-pointer flex-shrink-0 min-w-[80px]"
+                  onClick={() => {
+                    setActiveTab(domain.name)
+                    setTimeout(() => scrollToActiveTab(idx), 0)
+                  }}
                 >
-                  {domain.icon}
-                </div>
-                <div
-                  className={cn(
-                    "text-sm whitespace-nowrap",
-                    activeTab === domain.name ? "text-black font-bold" : "text-black",
+                  <div
+                    className={cn(
+                      "flex justify-center items-center mb-3 transition-colors",
+                      activeTab === domain.name ? "text-blue-primary" : "text-gray-700",
+                    )}
+                  >
+                    {domain.icon}
+                  </div>
+                  <div
+                    className={cn(
+                      "text-sm whitespace-nowrap",
+                      activeTab === domain.name ? "text-black font-bold" : "text-black",
+                    )}
+                  >
+                    {domain.name}
+                  </div>
+                  {activeTab === domain.name && (
+                    <motion.div className="h-1 bg-blue-primary mt-2 rounded-t-full" layoutId="activeTab" />
                   )}
-                >
-                  {domain.name}
                 </div>
-                {activeTab === domain.name && (
-                  <motion.div className="h-1 bg-blue-primary mt-2 rounded-t-full" layoutId="activeTab" />
-                )}
-              </div>
-            ))}
+              ))}
+            </div>
+
+            {/* Right Arrow */}
+            <button
+              className="ml-2 p-2 rounded-full bg-white shadow disabled:opacity-30"
+              onClick={() => {
+                const currentIndex = domains.findIndex((d) => d.name === activeTab)
+                if (currentIndex < domains.length - 1) {
+                  setActiveTab(domains[currentIndex + 1].name)
+                  setTimeout(() => scrollToActiveTab(currentIndex + 1), 0)
+                }
+              }}
+              disabled={domains.findIndex((d) => d.name === activeTab) === domains.length - 1}
+              aria-label="Next"
+            >
+              {/* Right chevron SVG */}
+              <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 8L20 16L12 24" stroke="black" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+              </svg>
+            </button>
           </div>
 
           <div className="mt-8">

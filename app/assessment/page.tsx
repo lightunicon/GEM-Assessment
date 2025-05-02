@@ -245,7 +245,7 @@ export default function AssessmentPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-white">
+    <div className="h-screen max-h-screen flex flex-col bg-white">
       <header className="py-4 px-4 md:px-8 bg-white border-b">
         <div className="max-w-7xl mx-auto">
           <Link href="/" className="flex items-center">

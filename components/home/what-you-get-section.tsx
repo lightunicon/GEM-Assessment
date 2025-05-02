@@ -2,24 +2,10 @@
 
 import { motion } from "framer-motion"
 import Image from "next/image"
-import AbstractBlob from "@/public/images/abstract-blob.png"
 
 export default function WhatYouGetSection() {
   return (
-    <section id="what-you-get" className="py-16 md:py-24 bg-[#8fdfda] overflow-visible relative">
-      <div
-        className="absolute z-10 hidden md:block"
-        style={{ width: "501px", height: "70px", top: "-200px", right: 0, zIndex: 0, pointerEvents: "none" }}
-      >
-        <Image
-          src={AbstractBlob}
-          alt="Abstract colorful shapes"
-          width={501}
-          height={70}
-          className="w-full h-auto"
-          priority
-        />
-      </div>
+    <section id="what-you-get" className="py-32 md:py-32 bg-[#8fdfda] overflow-visible">
       <div className="container mx-auto px-4 relative">
         <div className="flex flex-col md:flex-row items-center gap-8 md:gap-16">
           {/* Left side - Image */}
