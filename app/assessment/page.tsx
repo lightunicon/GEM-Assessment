@@ -245,8 +245,8 @@ export default function AssessmentPage() {
   }
 
   return (
-    <div className="h-screen max-h-screen flex flex-col bg-white">
-      <header className="py-3 px-4 sm:py-4 sm:px-6 md:px-8 bg-white border-b">
+    <div className="h-[100dvh] max-h-[100dvh] flex flex-col bg-white overflow-hidden">
+      <header className="py-4 px-4 md:px-8 bg-white border-b flex-shrink-0">
         <div className="max-w-7xl mx-auto">
           <Link href="/" className="flex items-center">
             <Image
@@ -254,38 +254,37 @@ export default function AssessmentPage() {
               alt="GEM - Growth Equilibrium Mapping"
               width={140}
               height={50}
-              className="h-6 sm:h-8 md:h-10 w-auto"
-              priority
+              className="h-8 md:h-10 w-auto"
             />
           </Link>
         </div>
       </header>
 
-      <main className="flex-1 flex flex-col items-center justify-center px-3 sm:px-4 md:px-8">
+      <main className="flex-1 flex flex-col items-center justify-center px-4 md:px-8 overflow-hidden">
         <div className="w-full max-w-3xl">
           <Swiper
             modules={[Navigation, Pagination, A11y]}
-            spaceBetween={30}
+            spaceBetween={50}
             slidesPerView={1}
-            allowTouchMove={false}
+            allowTouchMove={false} // Disable swiping - we control navigation
             onSwiper={(swiper) => (swiperRef.current = swiper)}
             onSlideChange={handleSlideChange}
-            className="py-4 sm:py-8 md:py-16"
+            className="py-8 md:py-16"
           >
             {currentQuestions.map((question, index) => (
               <SwiperSlide key={question.id}>
-                <div className="w-full flex flex-col items-center justify-center px-2 sm:px-4 md:px-0">
-                  <div className="text-center mb-8 sm:mb-12 md:mb-16 lg:mb-24 w-full">
-                    <h1 className="text-xl sm:text-2xl md:text-3xl font-bold mb-6 sm:mb-8 md:mb-16 px-2">{question.text}</h1>
+                <div className="w-full flex flex-col items-center justify-center px-4 md:px-0">
+                  <div className="text-center mb-16 md:mb-24 w-full">
+                    <h1 className="text-2xl md:text-3xl font-bold mb-8 md:mb-16">{question.text}</h1>
                   </div>
 
                   <div className="w-full max-w-full">
                     <div className="relative">
                       {/* Line connecting circles */}
-                      <div className="absolute top-5 left-2 sm:left-5 right-2 sm:right-5 h-0.5 bg-gray-200 -translate-y-1/2"></div>
+                      <div className="absolute top-5 left-5 right-5 h-0.5 bg-gray-200 -translate-y-1/2"></div>
 
                       {/* Rating circles */}
-                      <div className="flex justify-between relative px-2 sm:px-5">
+                      <div className="flex justify-between relative px-5">
                         {[1, 2, 3, 4, 5].map((value) => {
                           const isSelected = responses.find((r) => r.questionId === question.id)?.answer === value
                           return (
@@ -293,7 +292,7 @@ export default function AssessmentPage() {
                               key={value}
                               onClick={() => handleAnswer(value)}
                               disabled={isTransitioning}
-                              className={`w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center z-10 transition-all ${
+                              className={`w-10 h-10 rounded-full flex items-center justify-center z-10 transition-all ${
                                 isSelected
                                   ? "bg-blue-primary text-white"
                                   : "bg-white border-2 border-gray-300 hover:border-blue-primary"
@@ -307,12 +306,12 @@ export default function AssessmentPage() {
                       </div>
 
                       {/* Labels */}
-                      <div className="flex justify-between mt-2 text-xs sm:text-sm text-gray-600 w-full text-center">
-                        <span className="text-center w-16 sm:w-20">Not True</span>
-                        <span className="text-center w-16 sm:w-20">Sometimes True</span>
-                        <span className="text-center w-16 sm:w-20">Neutral</span>
-                        <span className="text-center w-16 sm:w-20">Mostly True</span>
-                        <span className="text-center w-16 sm:w-20">Always True</span>
+                      <div className="flex justify-between mt-2 text-sm text-gray-600 w-full text-center">
+                        <span className="text-center w-20">Not True</span>
+                        <span className="text-center w-20">Sometimes True</span>
+                        <span className="text-center w-20">Neutral</span>
+                        <span className="text-center w-20">Mostly True</span>
+                        <span className="text-center w-20">Always True</span>
                       </div>
                     </div>
                   </div>
@@ -322,36 +321,36 @@ export default function AssessmentPage() {
           </Swiper>
 
           {/* Navigation buttons */}
-          <div className="flex justify-center gap-4 sm:gap-8 mt-4 sm:mt-8">
+          <div className="flex justify-center gap-8 mt-8">
             <Button
               variant="outline"
-              className="rounded-full w-10 h-10 sm:w-12 sm:h-12 p-0"
+              className="rounded-full w-12 h-12 p-0"
               onClick={goToPreviousQuestion}
               disabled={isTransitioning || (currentQuestion === 0 && phase === "screen")}
             >
-              <ArrowLeft className="h-4 w-4 sm:h-5 sm:w-5" />
+              <ArrowLeft className="h-5 w-5" />
             </Button>
 
             <Button
               variant="outline"
-              className="rounded-full w-10 h-10 sm:w-12 sm:h-12 p-0"
+              className="rounded-full w-12 h-12 p-0"
               onClick={goToNextQuestion}
               disabled={isTransitioning || !currentResponse}
             >
-              <ArrowRight className="h-4 w-4 sm:h-5 sm:w-5" />
+              <ArrowRight className="h-5 w-5" />
             </Button>
           </div>
         </div>
       </main>
 
-      <footer className="py-3 sm:py-4 md:py-6 px-3 sm:px-4 md:px-8 border-t">
-        <div className="mx-auto w-full max-w-6xl px-4 sm:px-[60px]">
-          <div className="space-y-3 sm:space-y-4">
-            {/* Progress bar with percentage */}
-            <div className="relative pt-4 sm:pt-6">
-              {/* Percentage text */}
+      <footer className="py-4 md:py-6 px-4 md:px-8 border-t flex-shrink-0">
+        <div className="mx-auto w-full max-w-6xl px-[60px]">
+          <div className="space-y-4">
+            {/* Updated progress bar with percentage above and following progress */}
+            <div className="relative pt-6">
+              {/* Percentage text that follows the progress */}
               <motion.div
-                className="absolute top-0 text-xs sm:text-sm font-medium w-[120px] sm:w-[150px]"
+                className="absolute top-0 text-sm font-medium w-[150px]"
                 initial={{ left: 0 }}
                 animate={{ left: `${progressPercentage}%` }}
                 transition={{ duration: 0.5 }}
@@ -374,7 +373,7 @@ export default function AssessmentPage() {
             </div>
 
             {/* Footer links */}
-            <div className="flex justify-end gap-4 sm:gap-6 text-[10px] sm:text-xs text-gray-500">
+            <div className="flex justify-end gap-6 text-xs text-gray-500">
               <Link href="/terms" className="hover:text-gray-700">
                 Terms & Conditions
               </Link>

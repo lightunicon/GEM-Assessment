@@ -168,14 +168,10 @@ export default function HowItWorksSection() {
       if (tab && container) {
         const tabRect = tab.getBoundingClientRect()
         const containerRect = container.getBoundingClientRect()
-        // If tab is out of view on the left
-        if (tabRect.left < containerRect.left) {
-          container.scrollBy({ left: tabRect.left - containerRect.left - 16, behavior: "smooth" })
-        }
-        // If tab is out of view on the right
-        else if (tabRect.right > containerRect.right) {
-          container.scrollBy({ left: tabRect.right - containerRect.right + 16, behavior: "smooth" })
-        }
+        const scrollLeft = container.scrollLeft
+        // Calculate the offset to center the tab
+        const offset = tab.offsetLeft - container.offsetLeft - (containerRect.width / 2) + (tabRect.width / 2)
+        container.scrollTo({ left: offset, behavior: "smooth" })
       }
     }
   }
@@ -197,29 +193,10 @@ export default function HowItWorksSection() {
       <div className="container mx-auto px-4 pt-12">
         <div className="max-w-6xl mx-auto">
           <div className="flex items-center border-b border-[#7EB3B1] px-4">
-            {/* Left Arrow */}
-            <button
-              className="mr-2 p-2 rounded-full bg-white shadow disabled:opacity-30"
-              onClick={() => {
-                const currentIndex = domains.findIndex((d) => d.name === activeTab)
-                if (currentIndex > 0) {
-                  setActiveTab(domains[currentIndex - 1].name)
-                  setTimeout(() => scrollToActiveTab(currentIndex - 1), 0)
-                }
-              }}
-              disabled={domains.findIndex((d) => d.name === activeTab) === 0}
-              aria-label="Previous"
-            >
-              {/* Left chevron SVG */}
-              <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M20 8L12 16L20 24" stroke="black" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
-              </svg>
-            </button>
-
             {/* Tabs */}
             <div
               ref={tabListRef}
-              className="flex overflow-x-auto no-scrollbar flex-nowrap justify-start md:justify-center w-full"
+              className="flex overflow-x-auto scrollbar-hide flex-nowrap justify-start md:justify-center w-full"
               style={{ scrollBehavior: "smooth" }}
             >
               {domains.map((domain, idx) => (
@@ -254,25 +231,6 @@ export default function HowItWorksSection() {
                 </div>
               ))}
             </div>
-
-            {/* Right Arrow */}
-            <button
-              className="ml-2 p-2 rounded-full bg-white shadow disabled:opacity-30"
-              onClick={() => {
-                const currentIndex = domains.findIndex((d) => d.name === activeTab)
-                if (currentIndex < domains.length - 1) {
-                  setActiveTab(domains[currentIndex + 1].name)
-                  setTimeout(() => scrollToActiveTab(currentIndex + 1), 0)
-                }
-              }}
-              disabled={domains.findIndex((d) => d.name === activeTab) === domains.length - 1}
-              aria-label="Next"
-            >
-              {/* Right chevron SVG */}
-              <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M12 8L20 16L12 24" stroke="black" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
-              </svg>
-            </button>
           </div>
 
           <div className="mt-8">

@@ -2,7 +2,7 @@
 
 import type React from "react"
 
-import { useEffect, useState } from "react"
+import { useEffect, useState, useRef } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
@@ -20,7 +20,7 @@ const DOMAINS: Domain[] = [
   "Spiritual Practice",
   "Purpose & Meaning", 
   "Service & Contribution",
-  "Human Connection",
+  "Relationships & Community",
   "Health & Wellbeing",
   "Growth & Learning",
 ]
@@ -34,6 +34,8 @@ export default function InsightsPage() {
   const [userName, setUserName] = useState("Guest")
   const [domainScores, setDomainScores] = useState<any[]>([])
   const [isGeneratingPDF, setIsGeneratingPDF] = useState(false)
+  const tabListRef = useRef<HTMLDivElement>(null)
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
 
   useEffect(() => {
     // Try to get user info from localStorage
@@ -92,7 +94,7 @@ export default function InsightsPage() {
       // Create fallback data if there's an error
       const fallbackVirtues: VirtueScore[] = [
         { name: "Compassion", score: 6.0, domain: "Service & Contribution" },
-        { name: "Patience", score: 6.0, domain: "Human Connection" },
+        { name: "Patience", score: 6.0, domain: "Relationships & Community" },
         { name: "Discipline", score: 6.0, domain: "Health & Wellbeing" },
       ]
 
@@ -179,17 +181,17 @@ export default function InsightsPage() {
       Assertiveness: "Growth & Learning",
       Authenticity: "Purpose & Meaning",
       Beauty: "Spiritual Practice",
-      Caring: "Human Connection",
+      Caring: "Relationships & Community",
       Charity: "Service & Contribution",
       Cleanliness: "Health & Wellbeing",
       Commitment: "Purpose & Meaning",
-      Compassion: "Human Connection",
+      Compassion: "Relationships & Community",
       Confidence: "Growth & Learning",
-      Consideration: "Human Connection",
+      Consideration: "Relationships & Community",
       Contentment: "Spiritual Practice",
-      Cooperation: "Human Connection",
+      Cooperation: "Relationships & Community",
       Courage: "Growth & Learning",
-      Courtesy: "Human Connection",
+      Courtesy: "Relationships & Community",
       Creativity: "Growth & Learning",
       Detachment: "Spiritual Practice",
       Diligence: "Growth & Learning",
@@ -198,10 +200,10 @@ export default function InsightsPage() {
       Faithfulness: "Spiritual Practice",
       Flexibility: "Growth & Learning",
       Forbearance: "Spiritual Practice",
-      Forgiveness: "Human Connection",
-      Friendliness: "Human Connection",
+      Forgiveness: "Relationships & Community",
+      Friendliness: "Relationships & Community",
       Generosity: "Service & Contribution",
-      Gentleness: "Human Connection",
+      Gentleness: "Relationships & Community",
       Grace: "Spiritual Practice",
       Gratitude: "Spiritual Practice",
       Helpfulness: "Service & Contribution",
@@ -213,26 +215,26 @@ export default function InsightsPage() {
       Integrity: "Purpose & Meaning",
       Joyfulness: "Health & Wellbeing",
       Justice: "Service & Contribution",
-      Kindness: "Human Connection",
-      Love: "Human Connection",
-      Loyalty: "Human Connection",
+      Kindness: "Relationships & Community",
+      Love: "Relationships & Community",
+      Loyalty: "Relationships & Community",
       Mercy: "Service & Contribution",
       Modesty: "Spiritual Practice",
       Moderation: "Health & Wellbeing",
       Obedience: "Purpose & Meaning",
       Orderliness: "Health & Wellbeing",
-      Patience: "Human Connection",
+      Patience: "Relationships & Community",
       Peacefulness: "Spiritual Practice",
       Perseverance: "Growth & Learning",
       Purity: "Spiritual Practice",
       Purposefulness: "Purpose & Meaning",
-      Reliability: "Human Connection",
-      Respect: "Human Connection",
+      Reliability: "Relationships & Community",
+      Respect: "Relationships & Community",
       Responsibility: "Purpose & Meaning",
       Reverence: "Spiritual Practice",
       "Self-discipline": "Health & Wellbeing",
       Service: "Service & Contribution",
-      Tact: "Human Connection",
+      Tact: "Relationships & Community",
       Thankfulness: "Spiritual Practice",
     }
 
@@ -423,6 +425,28 @@ export default function InsightsPage() {
     }
   }
 
+  // Helper to scroll the active tab into view and center it
+  const scrollToActiveTab = (index: number) => {
+    if (tabRefs.current[index] && tabListRef.current) {
+      const tab = tabRefs.current[index]
+      const container = tabListRef.current
+      if (tab && container) {
+        const tabRect = tab.getBoundingClientRect()
+        const containerRect = container.getBoundingClientRect()
+        const offset = tab.offsetLeft - container.offsetLeft - (containerRect.width / 2) + (tabRect.width / 2)
+        container.scrollTo({ left: offset, behavior: "smooth" })
+      }
+    }
+  }
+
+  // Scroll to active tab when activeTab changes
+  useEffect(() => {
+    const idx = DOMAINS.findIndex((d) => d === activeTab)
+    if (idx !== -1) {
+      scrollToActiveTab(idx)
+    }
+  }, [activeTab])
+
   if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-white">
@@ -468,10 +492,15 @@ export default function InsightsPage() {
           <p className="text-gray-600">Your detailed virtue scores reveal your inner strengths and areas for growth</p>
         </div>
 
-        <div className="flex overflow-x-auto no-scrollbar flex-nowrap justify-start md:justify-center border-b border-[#7EB3B1] px-4 mb-8 mb-3">
-          {DOMAINS.map((domain) => (
+        <div
+          ref={tabListRef}
+          className="flex overflow-x-auto no-scrollbar flex-nowrap justify-start md:justify-center border-b border-[#7EB3B1] px-4 mb-8 mb-3"
+          style={{ scrollBehavior: "smooth" }}
+        >
+          {DOMAINS.map((domain, idx) => (
             <button
               key={domain}
+              ref={el => { tabRefs.current[idx] = el; }}
               className={`text-center px-3 md:px-4 cursor-pointer flex-shrink-0 min-w-[80px] focus:outline-none ${
                 activeTab === domain ? 'text-black font-bold mt-3' : 'text-black'}`}
               onClick={() => setActiveTab(domain)}
@@ -517,7 +546,7 @@ export default function InsightsPage() {
                   />
                 </svg>
                 )}
-                {domain === "Human Connection" && (
+                {domain === "Relationships & Community" && (
                   <svg width="35" height="35" viewBox="0 0 44 45" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <path
                     d="M10.9231 17.8413C14.5977 17.8413 17.5766 14.8624 17.5766 11.1877C17.5766 7.51307 14.5977 4.53418 10.9231 4.53418C7.24842 4.53418 4.26953 7.51307 4.26953 11.1877C4.26953 14.8624 7.24842 17.8413 10.9231 17.8413Z"
