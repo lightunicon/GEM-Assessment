@@ -155,13 +155,17 @@ export default function DomainCard({ domain, index }: DomainCardProps) {
   // Get the domain description
   const getDescription = () => {
     const domainData = virtuesDomains[domain.domain]
+    let description = ""
     if (domain.score >= 4.0) {
-      return domainData.high.body
+      description = domainData.high.body
     } else if (domain.score >= 3.0) {
-      return domainData.medium.body
+      description = domainData.medium.body
     } else {
-      return domainData.low.body
+      description = domainData.low.body
     }
+    
+    // Process the description to handle newlines
+    return description.split('\n').join('<br>')
   }
 
   return (
@@ -177,7 +181,7 @@ export default function DomainCard({ domain, index }: DomainCardProps) {
       </div>
 
       <h3 className="text-xl font-bold mb-2">{domain.domain}</h3>
-      <p className="text-sm flex-grow mb-4">{getDescription()}</p>
+      <p className="text-sm flex-grow mb-4" dangerouslySetInnerHTML={{ __html: getDescription() }}></p>
     </motion.div>
 
   )

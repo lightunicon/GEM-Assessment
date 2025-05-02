@@ -286,10 +286,7 @@ export default function ResultsPage() {
               <h2 className="text-xl font-bold mb-2">Why it matters:</h2>
               <p className="text-gray-700">
                 Studies in positive psychology and neuroscience show that well-being is not the result of focusing on a
-                single area, but rather the balance across key domains (Seligman, 2011; Fredrickson, 2009). A skewed
-                growth pattern can lead to burnout, stagnation, or a sense of emptiness—even when you're "functioning
-                well" in some areas. Balancing these domains enhances meaning, resilience, and the ability to navigate
-                uncertainty.
+                single area, but rather the balance across key domains. A skewed growth pattern can lead to burnout, stagnation, or a sense of emptiness—even when you're "functioning well" in some areas. Balancing these domains enhances meaning, resilience, and the ability to navigate uncertainty.
               </p>
             </div>
           </div>
